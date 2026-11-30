@@ -71,12 +71,15 @@ async function getDbRows(): Promise<RsvpRow[]> {
 		.leftJoin(roomBookings, eq(roomBookings.guestPairId, guestPairs.id))
 		.orderBy(asc(guestPairs.name), asc(guests.id));
 
+	// `updated_at` defaults to the moment the guest was seeded, so it is a submission time only
+	// once the guest has answered. The RSVP form requires an answer, so `attending` stays null
+	// until the guest submits.
 	return rows.map((r) => ({
 		name: r.name,
 		attending: r.attending,
 		dietaryNotes: r.dietaryNotes,
 		bookingRequested: r.bookingRequested ?? false,
-		submittedAt: r.submittedAt ?? null
+		submittedAt: r.attending === null ? null : (r.submittedAt ?? null)
 	}));
 }
 
