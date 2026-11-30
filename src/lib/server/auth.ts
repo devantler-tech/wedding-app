@@ -17,10 +17,12 @@ export function getAdminCode(): string {
 }
 
 export function validateAdminCode(code: string): boolean {
-	const expected = getAdminCode().toLowerCase();
-	const provided = code.trim().toLowerCase();
+	// Compare bytes, not characters: timingSafeEqual throws on buffers of different byte length,
+	// and a code with a letter such as æ has as many characters as the admin code but more bytes.
+	const expected = Buffer.from(getAdminCode().toLowerCase());
+	const provided = Buffer.from(code.trim().toLowerCase());
 	if (provided.length !== expected.length) return false;
-	return timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+	return timingSafeEqual(provided, expected);
 }
 
 export async function createAdminSession(): Promise<string> {
