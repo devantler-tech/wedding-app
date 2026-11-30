@@ -129,6 +129,13 @@ describe('admin auth', () => {
 		expect(validateAdminCode('harndrupbryllupadmins0000')).toBe(false);
 	});
 
+	test('validateAdminCode rejects a code with as many characters but more bytes', () => {
+		delete process.env.ADMIN_CODE;
+		// 25 characters like the admin code, but æ and ø take two bytes each in UTF-8.
+		expect(validateAdminCode('harndrupbryllupadmins12æø')).toBe(false);
+		expect(validateAdminCode('HARNDRUPBRYLLUPADMINS12ÆØ')).toBe(false);
+	});
+
 	describe('admin session lifecycle', () => {
 		test('createAdminSession returns a 64-char hex session id and persists it', async () => {
 			const { createAdminSession } = await import('../../src/lib/server/auth.js');
