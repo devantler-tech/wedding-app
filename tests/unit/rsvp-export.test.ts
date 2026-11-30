@@ -26,6 +26,14 @@ vi.mock('../../src/lib/server/db.js', () => {
 			dietaryNotes: 'Vegan, "no nuts"',
 			submittedAt: new Date('2026-01-02T10:00:00.000Z'),
 			bookingRequested: true
+		},
+		{
+			// Seeded, never answered: updated_at still holds its default, the seed time.
+			name: 'Carol',
+			attending: null,
+			dietaryNotes: null,
+			submittedAt: new Date('2026-01-01T08:00:00.000Z'),
+			bookingRequested: null
 		}
 	];
 	const chain = {
@@ -95,7 +103,8 @@ describe('buildRsvpCsv', () => {
 		expect(csv).toBe(
 			'name,attendance,dietary_notes,booking_requested,submitted_at\r\n' +
 				'Bob,no,,no,2026-02-03T09:30:00.000Z\r\n' +
-				'Alice,yes,"Vegan, ""no nuts""",yes,2026-01-02T10:00:00.000Z\r\n'
+				'Alice,yes,"Vegan, ""no nuts""",yes,2026-01-02T10:00:00.000Z\r\n' +
+				'Carol,no_response,,no,\r\n'
 		);
 	});
 
