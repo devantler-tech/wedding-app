@@ -35,8 +35,8 @@ guard() {
     then error("consumer wiring guard must run in lint")
     elif (["always()", "${{ always() }}"] | index($required.if)) == null or
       ($required.needs | index("validate-retired-links")) == null or ($required.needs | index("lint")) == null or
-      ($required.steps | any(.with["job-results"] // "" |
-        contains("needs.validate-retired-links.result") and contains("needs.lint.result"))) != true
+      ($required.steps | any(.with["job-results"] ==
+        ($required.needs | map("${{ needs.\(.).result }}") | join(" ")))) != true
     then error("consumer scan must gate required CI")
     else true end' "$1" >/dev/null
 }
@@ -66,5 +66,7 @@ lost aggregate condition	del(.ci.jobs["ci-required-checks"].if)	gate required CI
 lost aggregation	.ci.jobs["ci-required-checks"].needs |= map(select(. != "validate-retired-links"))	gate required CI
 lost result	.ci.jobs["ci-required-checks"].steps |= map(if .with["job-results"] then .with["job-results"] |= gsub("needs.validate-retired-links.result";"needs.other.result") else . end)	gate required CI
 lost lint result	.ci.jobs["ci-required-checks"].steps |= map(if .with["job-results"] then .with["job-results"] |= gsub("needs.lint.result";"needs.other.result") else . end)	gate required CI
+masked lint result	.ci.jobs["ci-required-checks"].steps[0].with["job-results"] |= sub("needs[.]lint[.]result";"needs.lint.result && true")	gate required CI
+masked scan result	.ci.jobs["ci-required-checks"].steps[0].with["job-results"] |= sub("needs[.]validate-retired-links[.]result";"needs.validate-retired-links.result && true")	gate required CI
 CASES
 echo "PASS: consumer wiring rejects $count independent regressions"
