@@ -14,36 +14,29 @@ fi
 jq -n --slurpfile ci "$work/ci.json" --slurpfile config "$work/config.json" \
   '{ci:$ci[0],config:$config[0]}' >"$work/bundle.json"
 
-# Validate a JSON bundle containing the consumer scope and CI workflow definitions.
-# Require a bounded read-only scan, an independent missing-config control, and an always-running aggregate.
-# Return zero for valid wiring; otherwise jq reports the violated invariant and returns nonzero.
+# The released workflow owns the scanner's failure controls. This guard checks
+# the caller's documentation scope, permissions, and required CI wiring.
 guard() {
   jq -e '
     def runnable: .if == null and (.["continue-on-error"] // false) == false;
     .ci as $ci | $ci.jobs["validate-retired-links"] as $job |
+    $ci.jobs.lint as $lint | $ci.jobs["ci-required-checks"] as $required |
     if .config != {version:1,repositories:["devantler-tech/reusable-workflows"],paths:["README.md","AGENTS.md"],exceptions:[]}
     then error("consumer scope must be explicit and bounded")
     elif $ci.permissions != {contents:"read"} or $job == null or $job.permissions != {contents:"read"} or
       ($job | runnable | not) or $job.needs != null or
       ($job | tostring | test("secrets|github[.]token|create-github-app-token";"i"))
     then error("consumer scan must execute without write credentials")
-    elif ([$job.steps[] | select(.id == "links") |
-      select(runnable and .with.enabled == "true" and
-        ((.uses // "") | test("^devantler-tech/[.]github/actions/validate-retired-repo-links@[0-9a-f]{40}$")))] | length) != 1
-    then error("released consumer action must execute explicitly enabled")
-    elif ([$job.steps[] | select(.name == "Require a complete scan") |
-      select(runnable and .env.VALIDATED == "${{ steps.links.outputs.validated }}" and
-        .run == "test \"$VALIDATED\" = true")] | length) != 1
-    then error("consumer scan must prove complete validation")
-    elif ([$job.steps[] | select(.id == "missing-config") |
-      select(.if == null and .["continue-on-error"] == true and
-        .uses == ($job.steps[] | select(.id == "links") | .uses) and
-        .with == {enabled:"true","config-file":".github/missing-retired-repo-links.json"})] | length) != 1
-    then error("missing configuration must use the clean consumer root")
-    elif (["always()", "${{ always() }}"] | index($ci.jobs["ci-required-checks"].if)) == null or
-      ($ci.jobs["ci-required-checks"].needs | index("validate-retired-links")) == null or
-      ($ci.jobs["ci-required-checks"].steps | any(.with["job-results"] // "" |
-        contains("needs.validate-retired-links.result"))) != true
+    elif (($job.uses // "") | test("^devantler-tech/[.]github/[.]github/workflows/validate-retired-repo-links[.]yaml@[0-9a-f]{40}$") | not) or
+      $job.with != null or $job.steps != null
+    then error("consumer must call the released workflow with default inputs")
+    elif ($lint | runnable | not) or
+      ([$lint.steps[]? | select(runnable and .run == "bash scripts/retired-repo-links.test.sh")] | length) != 1
+    then error("consumer wiring guard must run in lint")
+    elif (["always()", "${{ always() }}"] | index($required.if)) == null or
+      ($required.needs | index("validate-retired-links")) == null or ($required.needs | index("lint")) == null or
+      ($required.steps | any(.with["job-results"] // "" |
+        contains("needs.validate-retired-links.result") and contains("needs.lint.result"))) != true
     then error("consumer scan must gate required CI")
     else true end' "$1" >/dev/null
 }
@@ -64,32 +57,14 @@ broadened scope	.config.paths += ["."]	explicit and bounded
 historical bypass	.config.exceptions=[{}]	explicit and bounded
 skipped job	.ci.jobs["validate-retired-links"].if="false"	execute without write
 write access	.ci.jobs["validate-retired-links"].permissions.contents="write"	execute without write
-disabled caller	.ci.jobs["validate-retired-links"].steps |= map(if .id == "links" then .with.enabled="false" else . end)	explicitly enabled
-action bypass	.ci.jobs["validate-retired-links"].steps |= map(if .id == "links" then del(.uses) | .run="echo PASS" else . end)	explicitly enabled
-lost success proof	.ci.jobs["validate-retired-links"].steps |= map(select(.name != "Require a complete scan"))	complete validation
-dirty missing-config control	.ci.jobs["validate-retired-links"].steps |= map(if .id == "missing-config" then .with["working-directory"]="${{ steps.fixture.outputs.directory }}" else . end)	clean consumer root
+fixture override	.ci.jobs["validate-retired-links"].with={"catalogue-fixture":true}	default inputs
+floating release	.ci.jobs["validate-retired-links"].uses |= sub("@[0-9a-f]{40}$";"@main")	released workflow
+workflow bypass	.ci.jobs["validate-retired-links"] |= del(.uses) | .ci.jobs["validate-retired-links"].steps=[{run:"echo PASS"}]	released workflow
+lost wiring guard	.ci.jobs.lint.steps |= map(select(.run != "bash scripts/retired-repo-links.test.sh"))	guard must run
 skipped aggregate	.ci.jobs["ci-required-checks"].if="false"	gate required CI
 lost aggregate condition	del(.ci.jobs["ci-required-checks"].if)	gate required CI
 lost aggregation	.ci.jobs["ci-required-checks"].needs |= map(select(. != "validate-retired-links"))	gate required CI
 lost result	.ci.jobs["ci-required-checks"].steps |= map(if .with["job-results"] then .with["job-results"] |= gsub("needs.validate-retired-links.result";"needs.other.result") else . end)	gate required CI
+lost lint result	.ci.jobs["ci-required-checks"].steps |= map(if .with["job-results"] then .with["job-results"] |= gsub("needs.lint.result";"needs.other.result") else . end)	gate required CI
 CASES
 echo "PASS: consumer wiring rejects $count independent regressions"
-
-[[ $# == 0 ]] && exit 0
-[[ $# == 1 && -x "$1" ]] || { echo 'Expected one executable released validator' >&2; exit 1; }
-validator="$1"
-"$validator" --root "$root" >"$work/clean.log" 2>&1
-cat "$work/clean.log"
-mkdir -p "$work/fixture/.github"
-cp "$root/README.md" "$root/AGENTS.md" "$work/fixture/"
-cp "$root/.github/retired-repo-links.json" "$work/fixture/.github/"
-printf '\n[Retired-link fixture](https://github.com/devantler-tech/reusable-workflows)\n' >>"$work/fixture/README.md"
-result=0
-"$validator" --root "$work/fixture" >"$work/negative.log" 2>&1 || result=$?
-[[ "$result" == 1 ]]
-grep -E '^README.md:[0-9]+: link targets retired repository devantler-tech/reusable-workflows$' "$work/negative.log"
-result=0
-"$validator" --root "$root" --config .github/missing-retired-repo-links.json >"$work/missing.log" 2>&1 || result=$?
-[[ "$result" == 2 ]]
-grep -qF 'configuration' "$work/missing.log"
-echo 'PASS: released validator accepts clean documentation and rejects the seeded link and missing configuration'
