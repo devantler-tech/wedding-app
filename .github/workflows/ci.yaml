@@ -22,7 +22,7 @@ jobs:
     name: Validate retired repository links
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@e5b1fd39b507da8e13fbd9493fb2abcb53956396 # v23.17.1
+    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@75b32d6a691f7263b0a74f3d8e98eea2a9c41082 # v26.1.0
 
   lint:
     name: Lint
@@ -245,7 +245,7 @@ jobs:
     if: ${{ always() }}
     steps:
       - name: 📊 Require all CI checks to pass
-        uses: devantler-tech/.github/actions/aggregate-job-checks@706b56f9f043ec87279079c494b711c8c93c2dc3 # v23.1.0
+        uses: devantler-tech/.github/actions/aggregate-job-checks@75b32d6a691f7263b0a74f3d8e98eea2a9c41082 # v26.1.0
         with:
           check-workflow-startup: "true"
           job-results: >-
