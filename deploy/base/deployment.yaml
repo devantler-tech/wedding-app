@@ -65,11 +65,13 @@ spec:
                 secretKeyRef:
                   name: wedding-app-admin-code
                   key: ADMIN_CODE
-            # Hard cutoff for RSVP submissions (ISO 8601). Matches the "SU senest"
-            # date shown in the UI. After this instant the API rejects POSTs (403)
+            # Hard cutoff for RSVP submissions (ISO 8601). The UI says "SU senest
+            # d. 1. januar 2027", so guests can answer until that day ends in
+            # Copenhagen (UTC+1 in winter). A bare date would mean midnight UTC at
+            # the START of the day. After this instant the API rejects POSTs (403)
             # and the form is replaced with a "closed" message. Unset = always open.
             - name: RSVP_DEADLINE
-              value: "2027-01-01"
+              value: "2027-01-01T23:59:59+01:00"
           resources:
             requests:
               cpu: 50m
