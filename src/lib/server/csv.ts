@@ -5,12 +5,22 @@
  * field escaping and line assembly — can be unit-tested in isolation.
  */
 
-/** Escape a single field per RFC 4180: quote it when it contains `"`, `,`, CR or LF. */
+/** A leading character that makes a spreadsheet application read the cell as a formula. */
+const FORMULA_LEAD = /^[=+\-@\t\r]/;
+
+/**
+ * Escape a single field per RFC 4180: quote it when it contains `"`, `,`, CR or LF.
+ *
+ * A value that starts like a formula is prefixed with `'` first, so a spreadsheet opening the
+ * export shows it as the text it is (OWASP's CSV guidance). The file goes to people outside
+ * the app, and some fields are free text typed by guests.
+ */
 export function escapeCsvField(value: string): string {
-	if (/["\r\n,]/.test(value)) {
-		return `"${value.replace(/"/g, '""')}"`;
+	const text = FORMULA_LEAD.test(value) ? `'${value}` : value;
+	if (/["\r\n,]/.test(text)) {
+		return `"${text.replace(/"/g, '""')}"`;
 	}
-	return value;
+	return text;
 }
 
 /**
