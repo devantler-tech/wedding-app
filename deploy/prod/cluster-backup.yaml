@@ -16,4 +16,3 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: wedding-db-dedicated
-

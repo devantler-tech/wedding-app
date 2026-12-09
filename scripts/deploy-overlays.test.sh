@@ -69,4 +69,3 @@ if grep -Fq 'io.kubernetes.pod.namespace' "$work/dev.yaml"; then
 fi
 
 printf '%s\n' 'PASS: deploy/ renders deploy/prod; deploy/dev runs one replica on its own database without production identity'
-
