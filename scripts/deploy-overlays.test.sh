@@ -27,9 +27,9 @@ for overlay in prod dev; do
 done
 
 prod_instances=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.instances' "$work/prod.yaml")
-[ "$prod_instances" = 4 ] || fail "deploy/prod must keep a spare database instance while replacing the V1 disks"
+[ "$prod_instances" = 3 ] || fail "deploy/prod must run three database instances"
 prod_resize=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.storage.resizeInUseVolumes' "$work/prod.yaml")
-[ "$prod_resize" = false ] || fail "deploy/prod must preserve the existing database claims during the storage migration"
+[ "$prod_resize" != false ] || fail "deploy/prod must let CloudNativePG resize its database claims"
 
 count_kind() {
 	KIND=$1 yq eval-all '[.] | map(select(.kind == strenv(KIND))) | length' "$work/dev.yaml"
@@ -69,3 +69,4 @@ if grep -Fq 'io.kubernetes.pod.namespace' "$work/dev.yaml"; then
 fi
 
 printf '%s\n' 'PASS: deploy/ renders deploy/prod; deploy/dev runs one replica on its own database without production identity'
+
