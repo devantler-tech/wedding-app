@@ -71,7 +71,7 @@ spec:
             # the START of the day. After this instant the API rejects POSTs (403)
             # and the form is replaced with a "closed" message. Unset = always open.
             - name: RSVP_DEADLINE
-              value: "2027-01-01T23:59:59+01:00"
+              value: "2027-01-01T23:59:59.999+01:00"
           resources:
             requests:
               cpu: 50m
