@@ -239,7 +239,22 @@ jobs:
   ci-required-checks:
     name: CI - Required Checks
     runs-on: ubuntu-latest
-    needs: [lint, check, test, e2e, build, boot-smoke, homepage-group, readonly-rootfs, deploy-overlays, validate-retired-links, node-toolchain, release-classification, megalinter]
+    needs:
+      [
+        lint,
+        check,
+        test,
+        e2e,
+        build,
+        boot-smoke,
+        homepage-group,
+        readonly-rootfs,
+        deploy-overlays,
+        validate-retired-links,
+        node-toolchain,
+        release-classification,
+        megalinter,
+      ]
     permissions:
       actions: read
     if: ${{ always() }}

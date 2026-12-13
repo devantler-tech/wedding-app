@@ -73,9 +73,7 @@
         "guest_pairs_code_unique": {
           "name": "guest_pairs_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
+          "columns": ["code"]
         }
       },
       "policies": {},
@@ -130,12 +128,8 @@
           "name": "guests_guest_pair_id_guest_pairs_id_fk",
           "tableFrom": "guests",
           "tableTo": "guest_pairs",
-          "columnsFrom": [
-            "guest_pair_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_pair_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -196,12 +190,8 @@
           "name": "room_bookings_guest_pair_id_guest_pairs_id_fk",
           "tableFrom": "room_bookings",
           "tableTo": "guest_pairs",
-          "columnsFrom": [
-            "guest_pair_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_pair_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -211,9 +201,7 @@
         "room_bookings_guest_pair_id_unique": {
           "name": "room_bookings_guest_pair_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "guest_pair_id"
-          ]
+          "columns": ["guest_pair_id"]
         }
       },
       "policies": {},
@@ -256,12 +244,8 @@
           "name": "sessions_guest_pair_id_guest_pairs_id_fk",
           "tableFrom": "sessions",
           "tableTo": "guest_pairs",
-          "columnsFrom": [
-            "guest_pair_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_pair_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
