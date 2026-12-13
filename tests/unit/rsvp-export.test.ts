@@ -76,6 +76,21 @@ describe('csv serialization', () => {
 		expect(escapeCsvField('carriage\rreturn')).toBe('"carriage\rreturn"');
 	});
 
+	test('prefixes a value that starts like a spreadsheet formula so it stays text', () => {
+		expect(escapeCsvField('=1+1')).toBe("'=1+1");
+		expect(escapeCsvField('+45 12 34 56 78')).toBe("'+45 12 34 56 78");
+		expect(escapeCsvField('-')).toBe("'-");
+		expect(escapeCsvField('@SUM(A1)')).toBe("'@SUM(A1)");
+		expect(escapeCsvField('\tx')).toBe("'\tx");
+		expect(escapeCsvField('\rx')).toBe('"\'\rx"');
+		expect(escapeCsvField('=HYPERLINK("x","y")')).toBe('"\'=HYPERLINK(""x"",""y"")"');
+	});
+
+	test('leaves formula characters after the first one untouched', () => {
+		expect(escapeCsvField('a=b')).toBe('a=b');
+		expect(escapeCsvField('Nut-free, no dairy')).toBe('"Nut-free, no dairy"');
+	});
+
 	test('toCsv assembles header + rows with CRLF and a trailing terminator', () => {
 		const csv = toCsv(['a', 'b'], [['1', '2'], ['3,4', '5']]);
 		expect(csv).toBe('a,b\r\n1,2\r\n"3,4",5\r\n');
