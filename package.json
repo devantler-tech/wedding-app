@@ -28,9 +28,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@fontsource/cormorant-garamond": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/pinyon-script": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/pinyon-script": "^5.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
