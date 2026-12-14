@@ -81,4 +81,3 @@ for sensitive reports and [Code of Conduct](https://github.com/devantler-tech/.g
 for collaboration. Request a private reporting route without posting sensitive details if private
 reporting is unavailable. This repository has no application-source license grant; public source
 and dependency licenses do not grant unrestricted reuse of the code, event content or photographs.
-

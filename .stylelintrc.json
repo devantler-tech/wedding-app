@@ -5,7 +5,17 @@
     "at-rule-no-unknown": [
       true,
       {
-        "ignoreAtRules": ["theme", "source", "utility", "variant", "custom-variant", "plugin", "config", "reference", "apply"]
+        "ignoreAtRules": [
+          "theme",
+          "source",
+          "utility",
+          "variant",
+          "custom-variant",
+          "plugin",
+          "config",
+          "reference",
+          "apply"
+        ]
       }
     ]
   }

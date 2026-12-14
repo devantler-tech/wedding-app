@@ -50,7 +50,7 @@ command -v jq >/dev/null 2>&1 || fail 'jq is required to read package.json and .
 # reaches the server build. (`cookie` is bundled: SvelteKit's server runtime reads and sets the
 # session cookie with it, so it is in the group.)
 tooling='@axe-core/playwright @lhci/cli @playwright/test @types/node @types/pg drizzle-kit eslint
-eslint-plugin-svelte svelte-check tsx typescript typescript-eslint vitest'
+eslint-plugin-svelte prettier svelte-check tsx typescript typescript-eslint vitest'
 
 # Packages vite.config.ts may import without shipping: `defineConfig` from vitest/config only types
 # the config object.
