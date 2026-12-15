@@ -33,14 +33,6 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 
 			if (!guestId) continue;
 
-			const [guest] = await tx
-				.select({ id: guests.id })
-				.from(guests)
-				.where(and(eq(guests.id, guestId), eq(guests.guestPairId, session.guestPairId)))
-				.limit(1);
-
-			if (!guest) continue;
-
 			const attending = attendingStr === 'true' ? true : attendingStr === 'false' ? false : null;
 
 			await tx
@@ -50,7 +42,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 					dietaryNotes: dietary || null,
 					updatedAt: new Date()
 				})
-				.where(eq(guests.id, guestId));
+				.where(and(eq(guests.id, guestId), eq(guests.guestPairId, session.guestPairId)));
 		}
 	});
 
