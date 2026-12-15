@@ -32,7 +32,7 @@
     "@fontsource/inter": "^5.3.1",
     "@fontsource/pinyon-script": "^5.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@lhci/cli": "^0.16.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.65.2",
     "@sveltejs/enhanced-img": "^1.0.1",
     "@sveltejs/kit": "^3.5.0",
@@ -60,7 +60,7 @@
   },
   "overrides": {
     "devalue": "5.9.4",
-    "lighthouse": "13.5.0",
+    "lighthouse": "13.8.0",
     "sharp": "0.35.5",
     "vite-imagetools": "12.0.1",
     "tmp": "^0.2.6",
