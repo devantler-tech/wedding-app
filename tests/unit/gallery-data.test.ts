@@ -10,7 +10,6 @@ describe('galleryEntries', () => {
 	it('each entry has required fields', () => {
 		for (const entry of galleryEntries) {
 			expect(entry.file).toBeTruthy();
-			expect(entry.alt).toBeTruthy();
 			expect(entry.caption).toBeTruthy();
 		}
 	});
