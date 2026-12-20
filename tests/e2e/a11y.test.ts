@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
+import { submitInvitationCode } from './invitation-form';
 
 // Run axe at WCAG 2.1 AA and filter to critical/serious only (avoids minor/moderate noise
 // from e.g. placeholder contrast in generated form elements).
@@ -24,17 +25,11 @@ test('error page has no critical/serious a11y violations', async ({ page }) => {
 });
 
 test('main page (guest) has no critical/serious a11y violations', async ({ page }) => {
-	await page.goto('/login');
-	await page.getByLabel(/invitationskode/i).fill('MOCK1');
-	await page.getByRole('button', { name: /Se invitation/i }).click();
-	await page.waitForURL('**/');
+	await submitInvitationCode(page, 'MOCK1', '**/');
 	await checkA11y(page);
 });
 
 test('admin page has no critical/serious a11y violations', async ({ page }) => {
-	await page.goto('/login');
-	await page.getByLabel(/invitationskode/i).fill('ADMIN');
-	await page.getByRole('button', { name: /Se invitation/i }).click();
-	await page.waitForURL('**/admin');
+	await submitInvitationCode(page, 'ADMIN', '**/admin');
 	await checkA11y(page);
 });
