@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import LogoutButton from './LogoutButton.svelte';
 
 	let scrolled = $state(false);
 	let menuOpen = $state(false);
@@ -30,31 +30,10 @@
 >
 	<div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
 		<div class="flex items-center gap-3">
-			<form method="POST" action="/logout" use:enhance>
-				<button
-					type="submit"
-					class="flex items-center gap-1.5 text-sm text-warm-brown hover:text-dark-brown transition-colors"
-					aria-label="Gå tilbage til login"
-					tabindex={scrolled ? 0 : -1}
-				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						class="h-4 w-4"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-						aria-hidden="true"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="1.5"
-							d="M15 19l-7-7 7-7"
-						/>
-					</svg>
-					<span>Gå tilbage</span>
-				</button>
-			</form>
+			<LogoutButton
+				buttonClass="flex items-center gap-1.5 text-sm text-warm-brown hover:text-dark-brown transition-colors"
+				tabIndex={scrolled ? 0 : -1}
+			/>
 			<a
 				href="#top"
 				class="font-serif text-lg text-dark-brown hover:text-soft-gold transition-colors"

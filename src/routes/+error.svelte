@@ -1,13 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import CornerOrnament from '#lib/components/CornerOrnament.svelte';
-	import HeroBackground from '#lib/components/HeroBackground.svelte';
+	import LoginBackdrop from '#lib/components/LoginBackdrop.svelte';
 </script>
 
-<div class="login-bg min-h-screen flex items-center justify-center bg-cream relative overflow-hidden">
-	<HeroBackground />
-	<CornerOrnament corner="tl" size={150} />
-	<CornerOrnament corner="tr" size={150} />
+<LoginBackdrop>
 	<div class="max-w-md w-full px-6 text-center">
 		<p class="wedding-script-heading text-dark-brown mb-2">
 			Ups
@@ -45,23 +41,4 @@
 			</button>
 		</form>
 	</div>
-</div>
-
-<style>
-	.login-bg {
-		position: relative;
-		isolation: isolate;
-	}
-	.login-bg::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(
-			ellipse at center,
-			rgba(240, 223, 204, 0.55) 0%,
-			rgba(240, 223, 204, 0.85) 70%,
-			rgba(240, 223, 204, 0.95) 100%
-		);
-		z-index: -1;
-	}
-</style>
+</LoginBackdrop>
