@@ -236,7 +236,7 @@
 						loading={galleryImageLoading(e, pos)}
 						src={galleryImage(entry.file)}
 						sizes={slideSizes(entry.ratio)}
-						alt={active ? entry.alt : ''}
+						alt={active ? entry.caption : ''}
 						fetchpriority="low"
 						decoding="async"
 						draggable="false"

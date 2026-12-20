@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { galleryEntries } from '../../src/lib/gallery-data.js';
 import { EAGER_RADIUS } from '../../src/lib/gallery-loading.js';
 
 const lcpFontPreloadSelector =
@@ -197,9 +198,21 @@ test.describe('Main page (dev mode)', () => {
 		await expect(page.getByText('Tjek ud')).toBeVisible();
 	});
 
-	test('shows gallery section', async ({ page }) => {
+	test('keeps gallery captions and alt text in sync when changing photos', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/');
 		await expect(page.getByRole('heading', { name: 'Vores Rejse' })).toBeVisible();
+
+		const gallery = page.locator('.gallery');
+		const [first, second] = galleryEntries;
+		const firstSlide = gallery.getByRole('button', { name: first.caption, exact: true });
+		await expect(firstSlide.locator('img')).toHaveAttribute('alt', first.caption);
+		await expect(firstSlide).toContainText(first.caption);
+
+		await gallery.getByRole('button', { name: 'Næste billede', exact: true }).click();
+		const secondSlide = gallery.getByRole('button', { name: second.caption, exact: true });
+		await expect(secondSlide.locator('img')).toHaveAttribute('alt', second.caption);
+		await expect(secondSlide).toContainText(second.caption);
 	});
 
 	test('preloads the hero background image', async ({ page }) => {
