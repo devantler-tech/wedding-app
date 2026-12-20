@@ -1,13 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-// Delegate #lib/server/env.js to process.env so DEV_SKIP_AUTH can be toggled per test.
-vi.mock('#lib/server/env.js', () => ({
-	env: new Proxy({} as Record<string, string | undefined>, {
-		get(_target, prop: string) {
-			return process.env[prop];
-		}
-	})
-}));
+vi.mock('#lib/server/env.js', () => import('./process-env.js'));
 
 // Mock the DB with a chainable builder that resolves to a fixed joined result set.
 // Defined inside the factory because vi.mock is hoisted above module-scope consts.
