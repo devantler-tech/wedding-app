@@ -50,14 +50,7 @@ describe('isRsvpClosed', () => {
 	});
 });
 
-// Delegate #lib/server/env.js to process.env so RSVP_DEADLINE can be toggled per test.
-vi.mock('#lib/server/env.js', () => ({
-	env: new Proxy({} as Record<string, string | undefined>, {
-		get(_target, prop: string) {
-			return process.env[prop];
-		}
-	})
-}));
+vi.mock('#lib/server/env.js', () => import('./process-env.js'));
 
 // The deadline gate runs before any DB access; a no-op transaction is enough for
 // the open-path cases (guestCount=0 means the callback never touches the tx).
