@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { galleryEntries } from '../../src/lib/gallery-data.js';
 import { EAGER_RADIUS } from '../../src/lib/gallery-loading.js';
+import { submitInvitationCode } from './invitation-form';
 
 const lcpFontPreloadSelector =
 	'link[rel="preload"][as="font"][type="font/woff2"][crossorigin][fetchpriority="high"]';
@@ -107,10 +108,7 @@ test.describe('Error page', () => {
 
 test.describe('Admin view (dev mode)', () => {
 	test('admin code logs in and shows attendee overview', async ({ page }) => {
-		await page.goto('/login');
-		await page.getByLabel(/invitationskode/i).fill('ADMIN');
-		await page.getByRole('button', { name: /Se invitation/i }).click();
-		await page.waitForURL('**/admin');
+		await submitInvitationCode(page, 'ADMIN', '**/admin');
 
 		await expect(page.getByRole('heading', { name: /Oversigt over gæster/i })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Charlotte og Orla' })).toBeVisible();
@@ -154,10 +152,7 @@ test.describe('Admin view (dev mode)', () => {
 		page,
 		context
 	}) => {
-		await page.goto('/login');
-		await page.getByLabel(/invitationskode/i).fill('ADMIN');
-		await page.getByRole('button', { name: /Se invitation/i }).click();
-		await page.waitForURL('**/admin');
+		await submitInvitationCode(page, 'ADMIN', '**/admin');
 
 		await page.getByRole('button', { name: /Gå tilbage/i }).click();
 		await page.waitForURL('**/login');
@@ -169,10 +164,7 @@ test.describe('Admin view (dev mode)', () => {
 
 test.describe('Main page (dev mode)', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/login');
-		await page.getByLabel(/invitationskode/i).fill('MOCK1');
-		await page.getByRole('button', { name: /Se invitation/i }).click();
-		await page.waitForURL('**/');
+		await submitInvitationCode(page, 'MOCK1', '**/');
 	});
 
 	test('shows hero section with greeting and couple names', async ({ page }) => {

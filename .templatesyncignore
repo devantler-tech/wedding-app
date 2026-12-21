@@ -52,3 +52,5 @@ scripts/tenant-rbac.test.sh
 
 # --- Merged from the template by template sync. A "!<entry>" line keeps one entry out. ---
 scripts/validate-workflow-queues.test.sh
+scripts/scaffold-contract-helpers.sh
+.github/workflows/megalinter-on-main.yaml
