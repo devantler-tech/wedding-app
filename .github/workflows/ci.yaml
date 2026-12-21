@@ -172,10 +172,6 @@ jobs:
       - name: 🔒 Validate the app container's read-only root filesystem
         run: sh scripts/readonly-rootfs.test.sh
 
-  # The platform reconciles deploy/ for production and deploy/dev for the dev environment, both from
-  # the same published artifact. This renders all three entry points and keeps the production
-  # identity (route, PDB, backups, OpenBao admin code, production namespace) out of dev. `sh` +
-  # `kubectl` + `yq` only, all present on the runner.
   deploy-overlays:
     name: Deploy Overlays
     runs-on: ubuntu-latest
@@ -185,7 +181,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: 🧱 Render production and dev manifests
+      - name: 🧱 Render production manifests
         run: sh scripts/deploy-overlays.test.sh
 
   # Issue #343: CI once ran a different Node major than the image ships, and the two bundled npm
