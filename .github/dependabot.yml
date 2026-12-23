@@ -31,6 +31,17 @@ updates:
           - "svelte"
           - "tailwindcss"
           - "vite"
+      # Everything else that is a devDependency, in one PR instead of one PR each. The branch must be
+      # up to date to merge, so separate PRs merge one after another and each reruns CI. Dependabot
+      # puts a package in the first group it matches, so the shipped packages stay in the group
+      # above, and this group's title releases nothing. Major updates keep their own PRs.
+      tooling:
+        dependency-type: development
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
       # A group applies to version updates or security updates, never both, so this second group
       # carries the same packages for security updates. `.releaserc` matches both names, and the
       # test keeps the two lists identical.
