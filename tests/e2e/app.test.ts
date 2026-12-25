@@ -306,6 +306,13 @@ test.describe('Main page (dev mode)', () => {
 		await expect(page.getByRole('heading', { name: 'En aften for voksne' })).toBeVisible();
 	});
 
+	test('introduces the toastmaster', async ({ page }) => {
+		await page.goto('/');
+		const practical = page.locator('#praktisk');
+		await expect(practical.getByRole('heading', { name: 'Toastmaster' })).toBeVisible();
+		await expect(practical.getByText('Maja er toastmaster')).toBeVisible();
+	});
+
 	test('shows wishlist section with link', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('heading', { name: 'Ønskeliste' })).toBeVisible();
