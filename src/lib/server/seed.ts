@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { db } from './db.js';
+import { inTransaction } from './db.js';
 import { guestPairs, guests } from './schema.js';
 
 export const GUEST_PAIRS = [
@@ -46,7 +46,7 @@ export function parseGuestNames(pairName: string): string[] {
 const SEED_LOCK_ID = 73917;
 
 export async function runSeed(): Promise<void> {
-	await db.transaction(async (tx) => {
+	await inTransaction(async (tx) => {
 		// Advisory lock serializes seeding across concurrent replicas
 		await tx.execute(sql`SELECT pg_advisory_xact_lock(${SEED_LOCK_ID})`);
 

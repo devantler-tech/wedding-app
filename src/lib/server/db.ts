@@ -18,10 +18,14 @@ function createSocket(): Socket {
 	);
 }
 
-let _db: NodePgDatabase<typeof schema> | undefined;
+type Database = NodePgDatabase<typeof schema>;
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
-export function getDb(): NodePgDatabase<typeof schema> {
-	if (!_db) {
+let _pool: pg.Pool | undefined;
+let _db: Database | undefined;
+
+function getPool(): pg.Pool {
+	if (!_pool) {
 		const connectionString = process.env.DATABASE_URL;
 		if (!connectionString && process.env.DEV_SKIP_AUTH !== 'true') {
 			throw new Error('DATABASE_URL environment variable is required');
@@ -38,9 +42,37 @@ export function getDb(): NodePgDatabase<typeof schema> {
 		// object holds the connection's details, so only its message is logged.
 		pool.on('error', (err) => console.error('Lost an idle database connection:', err.message));
 		pool.on('connect', (client) => client.on('error', () => {}));
-		_db = drizzle(pool, { schema });
+		_pool = pool;
 	}
+	return _pool;
+}
+
+export function getDb(): Database {
+	_db ??= drizzle(getPool(), { schema });
 	return _db;
+}
+
+/**
+ * Runs work on one connection and always gives it back.
+ */
+export async function withConnection<T>(run: (db: Database) => Promise<T>): Promise<T> {
+	const client = await getPool().connect();
+	try {
+		const result = await run(drizzle(client, { schema }));
+		client.release();
+		return result;
+	} catch (err) {
+		client.release(true);
+		throw err;
+	}
+}
+
+/**
+ * Use this instead of `db.transaction`, which never gives a connection back when
+ * it is lost before the transaction has begun.
+ */
+export function inTransaction<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
+	return withConnection((db) => db.transaction(run));
 }
 
 // Re-export for backward compat — lazy initialized on first access

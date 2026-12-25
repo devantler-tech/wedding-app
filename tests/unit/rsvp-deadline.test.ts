@@ -54,10 +54,9 @@ vi.mock('#lib/server/env.js', () => import('./process-env.js'));
 
 // The deadline gate runs before any DB access; a no-op transaction is enough for
 // the open-path cases (guestCount=0 means the callback never touches the tx).
-vi.mock('../../src/lib/server/db.js', () => {
-	const mockDb = { transaction: async (fn: (tx: unknown) => Promise<void>) => fn({}) };
-	return { db: mockDb, getDb: () => mockDb };
-});
+vi.mock('../../src/lib/server/db.js', () => ({
+	inTransaction: async (fn: (tx: unknown) => Promise<void>) => fn({})
+}));
 
 const validateApiSession = vi.fn();
 vi.mock('../../src/lib/server/validate-session.js', () => ({
