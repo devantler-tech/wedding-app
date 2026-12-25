@@ -33,3 +33,9 @@ test('admin page has no critical/serious a11y violations', async ({ page }) => {
 	await submitInvitationCode(page, 'ADMIN', '**/admin');
 	await checkA11y(page);
 });
+
+test('preview page has no critical/serious a11y violations', async ({ page }) => {
+	await submitInvitationCode(page, 'ADMIN', '**/admin');
+	await page.goto('/admin/preview');
+	await checkA11y(page);
+});

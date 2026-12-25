@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { faBed, faCheck } from '@fortawesome/free-solid-svg-icons';
+	import { faBed } from '@fortawesome/free-solid-svg-icons';
+	import GuestFormSubmit from './GuestFormSubmit.svelte';
 	import Icon from './Icon.svelte';
-	import { createSubmitHandler } from '#lib/submit-helper.js';
+	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
 	interface Booking {
 		requested: boolean;
@@ -13,13 +14,7 @@
 	let requested = $derived(booking?.requested ?? false);
 	let requestedLocal = $state<boolean | undefined>(undefined);
 	let isRequested = $derived(requestedLocal ?? requested);
-	let saved = $state(false);
-	let error = $state(false);
-
-	const handleSubmit = createSubmitHandler((s) => {
-		saved = s.saved;
-		error = s.error;
-	});
+	const form = createGuestForm('/api/booking', 'Din booking er gemt');
 </script>
 
 <section id="booking" class="py-20 px-6 bg-cream">
@@ -79,8 +74,8 @@
 
 		<form
 			method="POST"
-			action="/api/booking"
-			onsubmit={handleSubmit}
+			action={form.action}
+			onsubmit={form.submit}
 			class="max-w-md mx-auto space-y-6"
 		>
 			<label class="flex items-center gap-3 cursor-pointer">
@@ -113,18 +108,7 @@
 			{/if}
 
 			<div class="text-center pt-4">
-				<button
-					type="submit"
-					class="px-8 py-3 bg-soft-gold text-dark-brown rounded-lg font-medium hover:bg-warm-brown hover:text-warm-white transition-colors duration-200"
-				>
-					Gem booking
-				</button>
-				{#if saved}
-					<p class="text-warm-brown mt-3 text-sm"><Icon icon={faCheck} class="mr-1" />Din booking er gemt</p>
-				{/if}
-				{#if error}
-					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>
-				{/if}
+				<GuestFormSubmit {form} label="Gem booking" />
 			</div>
 		</form>
 	</div>

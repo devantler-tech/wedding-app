@@ -6,8 +6,7 @@ import { guests, roomBookings } from '#lib/server/schema.js';
 import { eq } from 'drizzle-orm';
 import { GUEST_PAIRS, parseGuestNames } from '#lib/server/seed.js';
 import { DEV_SESSION_SINGLE } from '#lib/server/cookies.js';
-import { isRsvpClosed } from '#lib/server/rsvp-deadline.js';
-import { toastmasterContact } from '#lib/server/toastmaster.js';
+import { siteInfo } from '#lib/server/site-info.js';
 import type { LayoutServerLoad } from './$types.js';
 
 function getMockData(single = false) {
@@ -33,12 +32,11 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
 		throw redirect(302, '/login');
 	}
 
-	const rsvpClosed = isRsvpClosed(env.RSVP_DEADLINE);
-	const toastmaster = toastmasterContact(env.TOASTMASTER_NAME, env.TOASTMASTER_PHONE);
+	const info = siteInfo();
 
 	// Dev mode: require session cookie but skip DB lookup
 	if (env.DEV_SKIP_AUTH === 'true') {
-		return { ...getMockData(sessionId === DEV_SESSION_SINGLE), rsvpClosed, toastmaster };
+		return { ...getMockData(sessionId === DEV_SESSION_SINGLE), ...info };
 	}
 
 	try {
@@ -77,8 +75,7 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
 						notes: booking.notes
 					}
 				: null,
-			rsvpClosed,
-			toastmaster
+			...info
 		};
 	} catch (err) {
 		// Preserve the redirect thrown above when there is no valid session.
