@@ -57,7 +57,7 @@ test('a database that does not answer gives an error instead of an endless wait'
 
 	expect(config.connectionTimeoutMillis).toBe(5_000);
 	// An idle connection must be closed before it can look like a silent one.
-	expect(socket.timeout).toBeGreaterThan(config.idleTimeoutMillis!);
+	expect(socket.timeout).toBeGreaterThan(Number(config.idleTimeoutMillis));
 
 	const failed = once(socket, 'error');
 	socket.emit('timeout');
