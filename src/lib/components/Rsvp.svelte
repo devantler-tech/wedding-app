@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { faCalendarCheck, faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
+	import { faCalendarCheck, faLock } from '@fortawesome/free-solid-svg-icons';
+	import GuestFormSubmit from './GuestFormSubmit.svelte';
 	import Icon from './Icon.svelte';
 	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
@@ -87,18 +88,7 @@
 			<input type="hidden" name="guestCount" value={guests.length} />
 
 			<div class="text-center">
-				<button
-					type="submit"
-					class="px-8 py-3 bg-soft-gold text-dark-brown rounded-lg font-medium hover:bg-warm-brown hover:text-warm-white transition-colors duration-200"
-				>
-					Gem svar
-				</button>
-				{#if form.status === 'saved'}
-					<p class="text-warm-brown mt-3 text-sm animate-fade-in"><Icon icon={faCheck} class="mr-1" />{form.savedText}</p>
-				{/if}
-				{#if form.status === 'error'}
-					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>
-				{/if}
+				<GuestFormSubmit {form} label="Gem svar" />
 			</div>
 		</form>
 		{/if}

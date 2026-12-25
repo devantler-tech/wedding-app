@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { faBed, faCheck } from '@fortawesome/free-solid-svg-icons';
+	import { faBed } from '@fortawesome/free-solid-svg-icons';
+	import GuestFormSubmit from './GuestFormSubmit.svelte';
 	import Icon from './Icon.svelte';
 	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
@@ -107,18 +108,7 @@
 			{/if}
 
 			<div class="text-center pt-4">
-				<button
-					type="submit"
-					class="px-8 py-3 bg-soft-gold text-dark-brown rounded-lg font-medium hover:bg-warm-brown hover:text-warm-white transition-colors duration-200"
-				>
-					Gem booking
-				</button>
-				{#if form.status === 'saved'}
-					<p class="text-warm-brown mt-3 text-sm"><Icon icon={faCheck} class="mr-1" />{form.savedText}</p>
-				{/if}
-				{#if form.status === 'error'}
-					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>
-				{/if}
+				<GuestFormSubmit {form} label="Gem booking" />
 			</div>
 		</form>
 	</div>
