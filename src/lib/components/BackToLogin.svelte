@@ -17,7 +17,7 @@
 </script>
 
 <LogoutButton
-	formClass="fixed top-4 left-4 z-40 transition-all duration-300 {hidden
+	formClass="fixed top-[calc(1rem+var(--preview-bar,0px))] left-4 z-40 transition-all duration-300 {hidden
 		? 'pointer-events-none opacity-0 -translate-y-full'
 		: ''}"
 	buttonClass="flex items-center gap-2 px-3 py-2 bg-warm-white/90 backdrop-blur-sm border border-sand text-warm-brown text-sm rounded-lg shadow-sm hover:bg-warm-white hover:text-dark-brown hover:border-soft-gold transition-colors"

@@ -2,6 +2,7 @@
 	import { faBed, faCheck } from '@fortawesome/free-solid-svg-icons';
 	import Icon from './Icon.svelte';
 	import { createSubmitHandler } from '#lib/submit-helper.js';
+	import { isPreview } from '#lib/preview.js';
 
 	interface Booking {
 		requested: boolean;
@@ -13,13 +14,14 @@
 	let requested = $derived(booking?.requested ?? false);
 	let requestedLocal = $state<boolean | undefined>(undefined);
 	let isRequested = $derived(requestedLocal ?? requested);
+	const preview = isPreview();
 	let saved = $state(false);
 	let error = $state(false);
 
 	const handleSubmit = createSubmitHandler((s) => {
 		saved = s.saved;
 		error = s.error;
-	});
+	}, preview);
 </script>
 
 <section id="booking" class="py-20 px-6 bg-cream">
@@ -79,7 +81,7 @@
 
 		<form
 			method="POST"
-			action="/api/booking"
+			action={preview ? undefined : '/api/booking'}
 			onsubmit={handleSubmit}
 			class="max-w-md mx-auto space-y-6"
 		>
@@ -120,7 +122,7 @@
 					Gem booking
 				</button>
 				{#if saved}
-					<p class="text-warm-brown mt-3 text-sm"><Icon icon={faCheck} class="mr-1" />Din booking er gemt</p>
+					<p class="text-warm-brown mt-3 text-sm"><Icon icon={faCheck} class="mr-1" />{preview ? 'Forhåndsvisning: bookingen er ikke gemt' : 'Din booking er gemt'}</p>
 				{/if}
 				{#if error}
 					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>

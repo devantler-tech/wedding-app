@@ -2,6 +2,7 @@
 	import { faCalendarCheck, faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 	import Icon from './Icon.svelte';
 	import { createSubmitHandler } from '#lib/submit-helper.js';
+	import { isPreview } from '#lib/preview.js';
 
 	interface Guest {
 		id: number;
@@ -12,13 +13,14 @@
 
 	let { guests, rsvpClosed = false }: { guests: Guest[]; rsvpClosed?: boolean } = $props();
 
+	const preview = isPreview();
 	let saved = $state(false);
 	let error = $state(false);
 
 	const handleSubmit = createSubmitHandler((s) => {
 		saved = s.saved;
 		error = s.error;
-	});
+	}, preview);
 </script>
 
 <section id="rsvp" class="py-20 px-6 bg-warm-white">
@@ -40,7 +42,7 @@
 		{:else}
 		<form
 			method="POST"
-			action="/api/rsvp"
+			action={preview ? undefined : '/api/rsvp'}
 			onsubmit={handleSubmit}
 			class="space-y-8"
 		>
@@ -100,7 +102,7 @@
 					Gem svar
 				</button>
 				{#if saved}
-					<p class="text-warm-brown mt-3 text-sm animate-fade-in"><Icon icon={faCheck} class="mr-1" />Dit svar er gemt</p>
+					<p class="text-warm-brown mt-3 text-sm animate-fade-in"><Icon icon={faCheck} class="mr-1" />{preview ? 'Forhåndsvisning: svaret er ikke gemt' : 'Dit svar er gemt'}</p>
 				{/if}
 				{#if error}
 					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>
