@@ -8,7 +8,10 @@
 		faMicrophone,
 		faShirt
 	} from '@fortawesome/free-solid-svg-icons';
+	import type { ToastmasterContact } from '#lib/server/toastmaster.js';
 	import Icon from './Icon.svelte';
+
+	let { toastmaster }: { toastmaster: ToastmasterContact | null } = $props();
 </script>
 
 <section id="praktisk" class="py-20 px-6 bg-warm-white">
@@ -25,6 +28,14 @@
 					<h3 class="font-serif text-lg text-dark-brown mb-1">Toastmaster</h3>
 					<p class="text-warm-brown">
 						Maja er toastmaster og guider os gennem aftenen.
+						{#if toastmaster}
+							Har I et indslag til festen, så giv hende besked på Facebook ({toastmaster.name}) eller på
+							telefon <a
+								href="tel:{toastmaster.phone}"
+								class="text-warm-brown hover:text-dark-brown underline whitespace-nowrap"
+								>{toastmaster.phoneLabel}</a
+							>.
+						{/if}
 					</p>
 				</div>
 			</div>

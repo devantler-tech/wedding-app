@@ -311,6 +311,11 @@ test.describe('Main page (dev mode)', () => {
 		const practical = page.locator('#praktisk');
 		await expect(practical.getByRole('heading', { name: 'Toastmaster' })).toBeVisible();
 		await expect(practical.getByText('Maja er toastmaster')).toBeVisible();
+		await expect(practical.getByText('Facebook (Maja Eksempel)')).toBeVisible();
+		await expect(practical.getByRole('link', { name: '12 34 56 78' })).toHaveAttribute(
+			'href',
+			'tel:+4512345678'
+		);
 	});
 
 	test('shows wishlist section with link', async ({ page }) => {

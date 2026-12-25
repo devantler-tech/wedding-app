@@ -23,7 +23,7 @@
 	<Gallery />
 	<Rsvp guests={data.guests} rsvpClosed={data.rsvpClosed} />
 	<RoomBooking booking={data.booking} />
-	<PracticalInfo />
+	<PracticalInfo toastmaster={data.toastmaster} />
 	<Wishlist />
 </main>
 

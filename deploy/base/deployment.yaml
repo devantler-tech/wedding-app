@@ -65,6 +65,17 @@ spec:
                 secretKeyRef:
                   name: wedding-app-admin-code
                   key: ADMIN_CODE
+            # Shown to signed-in guests only; kept out of this public repository.
+            - name: TOASTMASTER_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: wedding-app-toastmaster
+                  key: TOASTMASTER_NAME
+            - name: TOASTMASTER_PHONE
+              valueFrom:
+                secretKeyRef:
+                  name: wedding-app-toastmaster
+                  key: TOASTMASTER_PHONE
             # Hard cutoff for RSVP submissions (ISO 8601). The UI says "SU senest
             # d. 1. januar 2027", so guests can answer until that day ends in
             # Copenhagen (UTC+1 in winter). A bare date would mean midnight UTC at
