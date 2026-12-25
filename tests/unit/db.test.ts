@@ -65,16 +65,30 @@ test('a database that does not answer gives an error instead of an endless wait'
 	expect(socket.destroyed).toBe(true);
 });
 
+test('an abandoned transaction does not keep its lock', async () => {
+	const { config } = await openPool();
+
+	expect(config.idle_in_transaction_session_timeout).toBe(30_000);
+});
+
 test.each([
-	['fails', async () => Promise.reject(new Error('lost')), [true]],
-	['succeeds', async () => 'saved', []]
-])('gives the connection back when the work %s', async (_, run, released) => {
+	['begin', ['begin'], [true]],
+	['select 1', ['begin', 'select 1', 'rollback'], [true]],
+	['nothing', ['begin', 'select 1', 'commit'], []]
+])('work runs in a transaction and gives its connection back when %s fails', async (failing, sent, released) => {
+	const queries: string[] = [];
 	const release = vi.fn();
+	const query = async ({ text }: { text: string }) => {
+		queries.push(text);
+		if (text === failing) throw new Error('lost');
+		return { rows: [] };
+	};
 	const pool = await openPool();
-	Object.assign(pool, { connect: async () => ({ release }) });
-	const { withConnection } = await import('../../src/lib/server/db.js');
+	Object.assign(pool, { connect: async () => ({ query, release }) });
+	const { inTransaction } = await import('../../src/lib/server/db.js');
 
-	await Promise.allSettled([withConnection(run)]);
+	await Promise.allSettled([inTransaction((tx) => tx.execute('select 1'))]);
 
+	expect(queries).toEqual(sent);
 	expect(release.mock.calls).toEqual([released]);
 });

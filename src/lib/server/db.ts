@@ -10,6 +10,9 @@ const CONNECT_TIMEOUT_MS = 5_000;
 // Longer than the pool keeps an idle connection (10 seconds), so only a
 // connection that waits for an answer reaches it.
 const SILENCE_TIMEOUT_MS = 15_000;
+// The database drops a transaction whose app has disappeared after this long.
+// Otherwise it keeps its lock for hours, and those guests can't save again.
+const ABANDONED_TIMEOUT_MS = 30_000;
 
 function createSocket(): Socket {
 	const socket = new Socket();
@@ -34,6 +37,7 @@ function getPool(): pg.Pool {
 			...(connectionString ? { connectionString } : {}),
 			connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
 			idleTimeoutMillis: 10_000,
+			idle_in_transaction_session_timeout: ABANDONED_TIMEOUT_MS,
 			stream: createSocket
 		});
 		// A database restart ends every connection, and an 'error' event nobody
