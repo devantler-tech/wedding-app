@@ -14,6 +14,7 @@ test.beforeEach(async ({ page, context }) => {
 test('shows the guest page with made-up guests', async ({ page }) => {
 	await expect(page.getByText('Forhåndsvisning: svar gemmes ikke')).toBeVisible();
 	await expect(page.getByText('Kære Gæst Eksempel og Ledsager Eksempel')).toBeVisible();
+	await expect(page.locator('#praktisk').getByText('Facebook (Maja Eksempel)')).toBeVisible();
 
 	const sections = () => page.locator('main > section').evaluateAll((all) => all.map((s) => s.id));
 	const previewed = await sections();

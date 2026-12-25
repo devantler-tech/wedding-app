@@ -6,10 +6,11 @@ kind: Kustomization
 # this through ../kustomization.yaml. RESTORE-RUNBOOK.md documents the backups.
 resources:
   - ../base
-  # Namespaced SecretStore backing the admin-code secret below.
+  # Namespaced SecretStore backing the admin-code and toastmaster secrets below.
   - secretstore.yaml
   - admin-code-externalsecret.yaml
   - admin-code-generator.yaml
+  - toastmaster-externalsecret.yaml
   - db-scheduled-backup.yaml
   - httproute.yaml
   - pod-disruption-budget.yaml
