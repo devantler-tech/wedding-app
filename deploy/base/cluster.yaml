@@ -11,6 +11,13 @@ spec:
     storageClass: longhorn-v2
     # Leave room for PostgreSQL data, WAL, and filesystem overhead.
     size: 2Gi
+  # Without this, every instance gets the namespace default of 128Mi, which the primary exceeds.
+  # A server that runs low on memory evicts pods above their request first.
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 512Mi
   # Coroot database monitoring: stamp the coroot.com/postgres-scrape annotations
   # onto the DB instance Pods (CNPG inheritedMetadata propagates to all managed
   # objects, incl. Pods) so the platform's Coroot cluster-agent discovers and
