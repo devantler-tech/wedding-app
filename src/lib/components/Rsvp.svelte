@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { faCalendarCheck, faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 	import Icon from './Icon.svelte';
-	import { createSubmitHandler } from '#lib/submit-helper.js';
-	import { isPreview } from '#lib/preview.js';
+	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
 	interface Guest {
 		id: number;
@@ -13,14 +12,7 @@
 
 	let { guests, rsvpClosed = false }: { guests: Guest[]; rsvpClosed?: boolean } = $props();
 
-	const preview = isPreview();
-	let saved = $state(false);
-	let error = $state(false);
-
-	const handleSubmit = createSubmitHandler((s) => {
-		saved = s.saved;
-		error = s.error;
-	}, preview);
+	const form = createGuestForm('/api/rsvp', 'Dit svar er gemt');
 </script>
 
 <section id="rsvp" class="py-20 px-6 bg-warm-white">
@@ -42,8 +34,8 @@
 		{:else}
 		<form
 			method="POST"
-			action={preview ? undefined : '/api/rsvp'}
-			onsubmit={handleSubmit}
+			action={form.action}
+			onsubmit={form.submit}
 			class="space-y-8"
 		>
 			{#each guests as guest, i (guest.id)}
@@ -101,10 +93,10 @@
 				>
 					Gem svar
 				</button>
-				{#if saved}
-					<p class="text-warm-brown mt-3 text-sm animate-fade-in"><Icon icon={faCheck} class="mr-1" />{preview ? 'Forhåndsvisning: svaret er ikke gemt' : 'Dit svar er gemt'}</p>
+				{#if form.status === 'saved'}
+					<p class="text-warm-brown mt-3 text-sm animate-fade-in"><Icon icon={faCheck} class="mr-1" />{form.savedText}</p>
 				{/if}
-				{#if error}
+				{#if form.status === 'error'}
 					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>
 				{/if}
 			</div>

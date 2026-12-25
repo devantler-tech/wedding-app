@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { faBed, faCheck } from '@fortawesome/free-solid-svg-icons';
 	import Icon from './Icon.svelte';
-	import { createSubmitHandler } from '#lib/submit-helper.js';
-	import { isPreview } from '#lib/preview.js';
+	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
 	interface Booking {
 		requested: boolean;
@@ -14,14 +13,7 @@
 	let requested = $derived(booking?.requested ?? false);
 	let requestedLocal = $state<boolean | undefined>(undefined);
 	let isRequested = $derived(requestedLocal ?? requested);
-	const preview = isPreview();
-	let saved = $state(false);
-	let error = $state(false);
-
-	const handleSubmit = createSubmitHandler((s) => {
-		saved = s.saved;
-		error = s.error;
-	}, preview);
+	const form = createGuestForm('/api/booking', 'Din booking er gemt');
 </script>
 
 <section id="booking" class="py-20 px-6 bg-cream">
@@ -81,8 +73,8 @@
 
 		<form
 			method="POST"
-			action={preview ? undefined : '/api/booking'}
-			onsubmit={handleSubmit}
+			action={form.action}
+			onsubmit={form.submit}
 			class="max-w-md mx-auto space-y-6"
 		>
 			<label class="flex items-center gap-3 cursor-pointer">
@@ -121,10 +113,10 @@
 				>
 					Gem booking
 				</button>
-				{#if saved}
-					<p class="text-warm-brown mt-3 text-sm"><Icon icon={faCheck} class="mr-1" />{preview ? 'Forhåndsvisning: bookingen er ikke gemt' : 'Din booking er gemt'}</p>
+				{#if form.status === 'saved'}
+					<p class="text-warm-brown mt-3 text-sm"><Icon icon={faCheck} class="mr-1" />{form.savedText}</p>
 				{/if}
-				{#if error}
+				{#if form.status === 'error'}
 					<p class="text-red-600 mt-3 text-sm">Der opstod en fejl — prøv igen</p>
 				{/if}
 			</div>

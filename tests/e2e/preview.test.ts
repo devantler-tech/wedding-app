@@ -32,12 +32,12 @@ test('the forms send nothing', async ({ page }) => {
 	await rsvp.getByRole('radio', { name: 'Ja, jeg deltager' }).first().check();
 	await rsvp.getByRole('radio', { name: 'Nej, desværre' }).nth(1).check();
 	await rsvp.getByRole('button', { name: 'Gem svar' }).click();
-	await expect(rsvp.getByText('Forhåndsvisning: svaret er ikke gemt')).toBeVisible();
+	await expect(rsvp.getByText('Forhåndsvisning: intet er gemt')).toBeVisible();
 
 	const booking = page.locator('#booking');
 	await booking.getByRole('checkbox').check();
 	await booking.getByRole('button', { name: 'Gem booking' }).click();
-	await expect(booking.getByText('Forhåndsvisning: bookingen er ikke gemt')).toBeVisible();
+	await expect(booking.getByText('Forhåndsvisning: intet er gemt')).toBeVisible();
 
 	expect(sent).toEqual([]);
 });
@@ -45,11 +45,16 @@ test('the forms send nothing', async ({ page }) => {
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
-	test('no form has an address to send to', async ({ page }) => {
+	test('the forms have no address, and the preview refuses what they send', async ({ page }) => {
 		const forms = page.locator('form');
 		await expect(forms).toHaveCount(2);
 		for (const form of await forms.all()) await expect(form).not.toHaveAttribute('action');
 		await expect(page.locator('[formaction]')).toHaveCount(0);
+
+		const answer = page.waitForResponse((response) => response.request().method() === 'POST');
+		await page.getByRole('button', { name: 'Gem booking' }).click({ noWaitAfter: true });
+		expect(new URL((await answer).url()).pathname).toBe('/admin/preview');
+		expect((await answer).status()).toBe(405);
 	});
 });
 
