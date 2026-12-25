@@ -76,7 +76,7 @@ describe.each(handlers)('$route', ({ handler }) => {
 		if (result instanceof Response) {
 			expect(result.status).toBe(401);
 		} else {
-			expect(result).toMatchObject({ status: 302, location: '/login' });
+			expect(result).toMatchObject({ status: 302, location: '/login?admin' });
 		}
 		expect(select).not.toHaveBeenCalled();
 	});
