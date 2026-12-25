@@ -9,7 +9,9 @@ export default defineConfig({
 		// (enhanced-img/sharp), which busts Playwright's 60s default on CI runners.
 		timeout: 240_000,
 		env: {
-			DEV_SKIP_AUTH: 'true'
+			DEV_SKIP_AUTH: 'true',
+			TOASTMASTER_NAME: 'Maja Eksempel',
+			TOASTMASTER_PHONE: '+4512345678'
 		}
 	},
 	testDir: 'tests/e2e',

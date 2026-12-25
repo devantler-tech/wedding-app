@@ -27,5 +27,13 @@ export const variables = defineEnvVars({
 	RSVP_DEADLINE: {
 		schema: optional,
 		description: 'The moment RSVPs close. Unset means RSVPs stay open.'
+	},
+	TOASTMASTER_NAME: {
+		schema: optional,
+		description: "The toastmaster's full name, as guests find it on Facebook."
+	},
+	TOASTMASTER_PHONE: {
+		schema: optional,
+		description: "The toastmaster's Danish phone number, such as +4512345678."
 	}
 });

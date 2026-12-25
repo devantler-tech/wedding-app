@@ -23,7 +23,7 @@
 </script>
 
 <nav
-	class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 {scrolled
+	class="fixed top-[var(--preview-bar,0px)] left-0 right-0 z-50 transition-all duration-300 {scrolled
 		? 'bg-cream/95 backdrop-blur-sm shadow-sm'
 		: 'pointer-events-none opacity-0 -translate-y-full'}"
 	aria-hidden={!scrolled}

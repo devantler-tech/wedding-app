@@ -5,9 +5,13 @@
 		faHeart,
 		faHouse,
 		faLocationDot,
+		faMicrophone,
 		faShirt
 	} from '@fortawesome/free-solid-svg-icons';
+	import type { ToastmasterContact } from '#lib/server/toastmaster.js';
 	import Icon from './Icon.svelte';
+
+	let { toastmaster }: { toastmaster: ToastmasterContact | null } = $props();
 </script>
 
 <section id="praktisk" class="py-20 px-6 bg-warm-white">
@@ -16,6 +20,26 @@
 		<div class="w-16 h-px bg-soft-gold mx-auto mb-12"></div>
 
 		<div class="space-y-8">
+			<div class="flex gap-4 items-start">
+				<span class="flex-shrink-0 mt-1 w-7 text-center">
+					<Icon icon={faMicrophone} class="text-soft-gold text-xl" />
+				</span>
+				<div>
+					<h3 class="font-serif text-lg text-dark-brown mb-1">Toastmaster</h3>
+					<p class="text-warm-brown">
+						Maja er toastmaster og guider os gennem aftenen.
+						{#if toastmaster}
+							Har I et indslag til festen, så giv hende besked på Facebook ({toastmaster.name}) eller på
+							telefon <a
+								href="tel:{toastmaster.phone}"
+								class="text-warm-brown hover:text-dark-brown underline whitespace-nowrap"
+								>{toastmaster.phoneLabel}</a
+							>.
+						{/if}
+					</p>
+				</div>
+			</div>
+
 			<div class="flex gap-4 items-start">
 				<span class="flex-shrink-0 mt-1 w-7 text-center">
 					<Icon icon={faShirt} class="text-soft-gold text-xl" />

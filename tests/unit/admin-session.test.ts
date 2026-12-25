@@ -13,7 +13,9 @@ vi.mock('#lib/server/auth.js', () => ({
 	getSession: async (id: string) => (id === 'guest-1' ? { guestPairId: 1 } : null)
 }));
 
-type Handler = (event: { cookies: Cookies }) => Promise<unknown>;
+type Handler = (event: { cookies: Cookies; url: URL }) => Promise<unknown>;
+
+const url = new URL('http://localhost/');
 
 const modules = import.meta.glob<Record<string, Handler>>(
 	[
@@ -51,6 +53,7 @@ test('finds the admin routes', () => {
 		expect.arrayContaining([
 			'admin/+layout.server.ts load',
 			'admin/+page.server.ts load',
+			'admin/preview/+page.server.ts load',
 			'api/admin/export/+server.ts GET'
 		])
 	);
@@ -68,7 +71,7 @@ describe.each(handlers)('$route', ({ handler }) => {
 	])('asks for sign-in with %s', async (_, cookies) => {
 		emptyTables();
 
-		const result = await handler({ cookies: jar(cookies) }).catch((thrown: unknown) => thrown);
+		const result = await handler({ cookies: jar(cookies), url }).catch((thrown: unknown) => thrown);
 
 		if (result instanceof Response) {
 			expect(result.status).toBe(401);
@@ -81,7 +84,7 @@ describe.each(handlers)('$route', ({ handler }) => {
 	test('answers with an admin session', async () => {
 		emptyTables();
 
-		const result = await handler({ cookies: jar({ admin_session: 'admin-1' }) });
+		const result = await handler({ cookies: jar({ admin_session: 'admin-1' }), url });
 
 		if (result instanceof Response) expect(result.status).toBe(200);
 		else expect(result).toBeTypeOf('object');
@@ -90,7 +93,7 @@ describe.each(handlers)('$route', ({ handler }) => {
 	test('needs no session in development mode', async () => {
 		env.DEV_SKIP_AUTH = 'true';
 
-		await expect(handler({ cookies: jar({}) })).resolves.toBeDefined();
+		await expect(handler({ cookies: jar({}), url })).resolves.toBeDefined();
 		expect(select).not.toHaveBeenCalled();
 	});
 });
