@@ -13,6 +13,10 @@ export function getDb(): NodePgDatabase<typeof schema> {
 		const pool = new pg.Pool({
 			...(connectionString ? { connectionString } : {})
 		});
+		// pg reports a lost idle connection here, for example after a database restart,
+		// and an unhandled 'error' event ends the process. The pool replaces the
+		// connection itself. The error object holds the connection's password.
+		pool.on('error', (err) => console.error('Lost an idle database connection:', err.message));
 		_db = drizzle(pool, { schema });
 	}
 	return _db;
