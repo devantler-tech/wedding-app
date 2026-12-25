@@ -14,7 +14,7 @@ vi.mock('pg', async () => {
 	return { default: { Pool } };
 });
 
-test('a lost idle connection is logged without its details and does not end the process', async () => {
+test('a lost connection does not end the process, and its details stay out of the log', async () => {
 	vi.stubEnv('DATABASE_URL', 'postgres://localhost/unused');
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 	const { getDb } = await import('../../src/lib/server/db.js');
@@ -24,8 +24,14 @@ test('a lost idle connection is logged without its details and does not end the 
 	});
 
 	expect(pools).toHaveLength(1);
-	expect(() => pools[0].emit('error', lost)).not.toThrow();
-	expect(log.mock.calls).toEqual([
-		['Lost an idle database connection:', 'terminating connection']
-	]);
+	// Twice: a second restart must not end the process either.
+	pools[0].emit('error', lost);
+	pools[0].emit('error', lost);
+	const line = ['Lost an idle database connection:', 'terminating connection'];
+	expect(log.mock.calls).toEqual([line, line]);
+
+	const inUse = new EventEmitter();
+	pools[0].emit('connect', inUse);
+	expect(() => inUse.emit('error', lost)).not.toThrow();
+	expect(log).toHaveBeenCalledTimes(2);
 });
