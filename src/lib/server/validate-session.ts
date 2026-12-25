@@ -1,6 +1,6 @@
-import { json } from '@sveltejs/kit';
+import { json, redirect } from '@sveltejs/kit';
 import { env } from '#lib/server/env.js';
-import { getSession } from '#lib/server/auth.js';
+import { getAdminSession, getSession } from '#lib/server/auth.js';
 import type { Cookies } from '@sveltejs/kit';
 
 type SessionResult =
@@ -23,4 +23,19 @@ export async function validateApiSession(cookies: Cookies): Promise<SessionResul
 	}
 
 	return { session: { guestPairId: session.guestPairId }, earlyResponse: null };
+}
+
+export async function hasAdminSession(cookies: Cookies): Promise<boolean> {
+	if (env.DEV_SKIP_AUTH === 'true') return true;
+
+	const adminSessionId = cookies.get('admin_session');
+	return !!adminSessionId && (await getAdminSession(adminSessionId));
+}
+
+/**
+ * Sends the visitor to the sign-in unless they have an admin session. Every
+ * admin load calls this first.
+ */
+export async function requireAdminSession(cookies: Cookies): Promise<void> {
+	if (!(await hasAdminSession(cookies))) throw redirect(302, '/login');
 }

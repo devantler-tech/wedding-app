@@ -3,6 +3,7 @@ import { env } from '#lib/server/env.js';
 import { guestPairs, guests, roomBookings } from '#lib/server/schema.js';
 import { asc } from 'drizzle-orm';
 import { GUEST_PAIRS, parseGuestNames } from '#lib/server/seed.js';
+import { requireAdminSession } from '#lib/server/validate-session.js';
 import type { PageServerLoad } from './$types.js';
 
 type AdminGuest = {
@@ -45,7 +46,9 @@ function getMockAdminData(): { pairs: AdminPair[] } {
 	return { pairs };
 }
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ cookies }) => {
+	await requireAdminSession(cookies);
+
 	if (env.DEV_SKIP_AUTH === 'true') {
 		return getMockAdminData();
 	}

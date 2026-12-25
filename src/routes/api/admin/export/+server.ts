@@ -1,7 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { env } from '#lib/server/env.js';
-import { getAdminSession } from '#lib/server/auth.js';
 import { buildRsvpCsv } from '#lib/server/export.js';
+import { hasAdminSession } from '#lib/server/validate-session.js';
 import type { RequestHandler } from './$types.js';
 
 /**
@@ -10,11 +9,8 @@ import type { RequestHandler } from './$types.js';
  * bypass mirrors the rest of the admin surface for local development.
  */
 export const GET: RequestHandler = async ({ cookies }) => {
-	if (env.DEV_SKIP_AUTH !== 'true') {
-		const adminSessionId = cookies.get('admin_session');
-		if (!adminSessionId || !(await getAdminSession(adminSessionId))) {
-			return json({ error: 'Unauthorized' }, { status: 401 });
-		}
+	if (!(await hasAdminSession(cookies))) {
+		return json({ error: 'Unauthorized' }, { status: 401 });
 	}
 
 	const csv = await buildRsvpCsv();
