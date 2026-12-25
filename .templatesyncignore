@@ -54,3 +54,4 @@ scripts/tenant-rbac.test.sh
 scripts/validate-workflow-queues.test.sh
 scripts/scaffold-contract-helpers.sh
 .github/workflows/megalinter-on-main.yaml
+.jscpd.json
