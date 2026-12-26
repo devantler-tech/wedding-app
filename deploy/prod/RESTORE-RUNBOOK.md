@@ -39,3 +39,7 @@ then a successful **Verify Wedding Backup Denial** run from platform `main`
 with `confirm=verify-wedding-backup-denial`. That check runs beside the platform's
 existing shared credential using a temporary dedicated-key copy; shared access
 stays outside the tenant.
+
+The app never fills an empty production database. When it finds no guests, it
+logs "The database has no guests. Restore them from the backup." and tries again
+until they are there. Until then guests can't sign in.
