@@ -64,7 +64,8 @@ Database work needs a separately authorized, owned disposable instance and ficti
 Setting `DATABASE_URL` also starts background migration and seeding during server startup, even
 when using the mock authentication flag; it is not a read-only connection test. The existing
 `db:seed` script fills an empty database with made-up guests; **do not run it against a
-production database**. With `NODE_ENV=production` an empty database gives an error instead. It does not print invitation codes.
+production database**. With `NODE_ENV=production` an empty database gives an error instead.
+It does not print invitation codes.
 
 Changes to the schema are generated with `npm run db:generate` and reviewed with their migration
 output. Applying migrations and seeding change data and are not part of the mock setup above.
