@@ -34,8 +34,9 @@ export async function hasAdminSession(cookies: Cookies): Promise<boolean> {
 
 /**
  * Sends the visitor to the sign-in unless they have an admin session. Every
- * admin load calls this first.
+ * admin load calls this first. `?admin` keeps the sign-in from sending a guest
+ * on to the real guest page, where answers are saved.
  */
 export async function requireAdminSession(cookies: Cookies): Promise<void> {
-	if (!(await hasAdminSession(cookies))) throw redirect(302, '/login');
+	if (!(await hasAdminSession(cookies))) throw redirect(302, '/login?admin');
 }
