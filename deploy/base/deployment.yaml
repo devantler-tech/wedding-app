@@ -130,6 +130,12 @@ spec:
               port: 3000
             initialDelaySeconds: 3
             periodSeconds: 5
+          # Visits can still reach a replaced pod for a few seconds. Keep it
+          # answering until the gateway has dropped it.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
       volumes:
         - name: tmp
           emptyDir:
