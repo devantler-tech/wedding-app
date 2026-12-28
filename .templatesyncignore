@@ -55,3 +55,6 @@ scripts/validate-workflow-queues.test.sh
 scripts/scaffold-contract-helpers.sh
 .github/workflows/megalinter-on-main.yaml
 .jscpd.json
+docs/SCHEDULED-JOBS.md
+docs/REGISTRATIONS.md
+docs/WEBSITE.md
