@@ -5,12 +5,12 @@ import { guests } from '#lib/server/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { validateApiSession } from '#lib/server/validate-session.js';
 import { isRsvpClosed } from '#lib/server/rsvp-deadline.js';
-import type { RequestHandler } from './$types.js';
+import { guestFormAnswer } from '#lib/server/guest-form-answer.js';
 
 const MAX_GUEST_COUNT = 10;
 const MAX_DIETARY_LENGTH = 500;
 
-export const POST: RequestHandler = async ({ request, cookies }) => {
+export const POST = guestFormAnswer('rsvp', async ({ request, cookies }) => {
 	const { session, earlyResponse } = await validateApiSession(cookies);
 	if (earlyResponse) return earlyResponse;
 
@@ -47,4 +47,4 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	});
 
 	return json({ success: true });
-};
+});

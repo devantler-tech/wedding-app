@@ -2,6 +2,7 @@
 	import { faCalendarCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 	import GuestFormSubmit from './GuestFormSubmit.svelte';
 	import Icon from './Icon.svelte';
+	import { earlyEntries, earlyText } from '#lib/early-entries.js';
 	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
 	interface Guest {
@@ -14,6 +15,7 @@
 	let { guests, rsvpClosed = false }: { guests: Guest[]; rsvpClosed?: boolean } = $props();
 
 	const form = createGuestForm('/api/rsvp', 'Dit svar er gemt');
+	const early = earlyEntries('rsvp-form');
 </script>
 
 <section id="rsvp" class="py-20 px-6 bg-warm-white">
@@ -34,6 +36,7 @@
 			</p>
 		{:else}
 		<form
+			id="rsvp-form"
 			method="POST"
 			action={form.action}
 			onsubmit={form.submit}
@@ -50,7 +53,7 @@
 								type="radio"
 								name={`attending_${i}`}
 								value="true"
-								checked={guest.attending === true}
+								checked={earlyText(early, `attending_${i}`, `${guest.attending}`) === 'true'}
 								required
 								class="w-4 h-4 accent-soft-gold"
 							/>
@@ -61,7 +64,7 @@
 								type="radio"
 								name={`attending_${i}`}
 								value="false"
-								checked={guest.attending === false}
+								checked={earlyText(early, `attending_${i}`, `${guest.attending}`) === 'false'}
 								required
 								class="w-4 h-4 accent-soft-gold"
 							/>
@@ -77,7 +80,7 @@
 							id={`dietary_${i}`}
 							name={`dietary_${i}`}
 							type="text"
-							value={guest.dietaryNotes ?? ''}
+							value={earlyText(early, `dietary_${i}`, guest.dietaryNotes ?? '')}
 							placeholder="Fx vegetar, glutenfri..."
 							class="w-full px-4 py-2 border border-sand/50 rounded-lg bg-warm-white text-dark-brown placeholder-sand/70 focus:outline-none focus:ring-2 focus:ring-soft-gold focus:border-soft-gold text-sm"
 						/>

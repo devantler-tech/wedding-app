@@ -70,6 +70,7 @@ function postWith(deadline: string | undefined) {
 	else process.env.RSVP_DEADLINE = deadline;
 	validateApiSession.mockResolvedValue({ session: { guestPairId: 1 }, earlyResponse: null });
 	const request = {
+		headers: new Headers(),
 		formData: async () => new Map([['guestCount', '0']])
 	} as unknown as Request;
 	return POST({ request, cookies: { get: () => 'session-id' } } as unknown as Parameters<
