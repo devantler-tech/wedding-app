@@ -2,11 +2,11 @@ import { json } from '@sveltejs/kit';
 import { inTransaction } from '#lib/server/db.js';
 import { roomBookings } from '#lib/server/schema.js';
 import { validateApiSession } from '#lib/server/validate-session.js';
-import type { RequestHandler } from './$types.js';
+import { guestFormAnswer } from '#lib/server/guest-form-answer.js';
 
 const MAX_NOTES_LENGTH = 500;
 
-export const POST: RequestHandler = async ({ request, cookies }) => {
+export const POST = guestFormAnswer('booking', async ({ request, cookies }) => {
 	const { session, earlyResponse } = await validateApiSession(cookies);
 	if (earlyResponse) return earlyResponse;
 
@@ -36,4 +36,4 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	});
 
 	return json({ success: true });
-};
+});
