@@ -52,9 +52,9 @@ These conventions guide the autonomous **Agentic Engineer** — and any agentic 
 
 **Validate before any PR:** run the repo's own checks (from package.json / the CI workflow) — e.g. `npm ci && npm run build` plus `npm test` / `npm run lint` / `npm run check`. Never commit secrets/`.env`.
 
-**Task menu** (conservative; ≤1 item per run):
+**Maintenance tasks** (conservative):
 
-- **Triage** new issues/PRs; one insightful comment on the oldest un-commented item.
+- **Triage** new issues/PRs.
 - **Dependency & security hygiene:** curate Dependabot/Renovate PRs (npm); prioritise security advisories; flag majors.
 - **CI/workflow health:** keep CI green; red on `main` is top priority — root-cause + draft fix.
 - **Confident, low-risk fixes** (broken build, obvious bug, broken README link) → draft PR.
