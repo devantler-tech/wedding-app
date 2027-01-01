@@ -6,6 +6,10 @@ metadata:
     app.kubernetes.io/name: wedding-db
     app.kubernetes.io/part-of: wedding-app
 spec:
+  # Without this, a database that is created again gets the operator's newest PostgreSQL
+  # version, which can't restore the backups of an older one.
+  # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie
   instances: 3
   storage:
     storageClass: longhorn-v2
