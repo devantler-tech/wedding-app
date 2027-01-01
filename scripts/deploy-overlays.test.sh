@@ -22,5 +22,10 @@ storage_class=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "we
 
 prod_instances=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.instances' "$work/prod.yaml")
 [ "$prod_instances" = 3 ] || fail "deploy/prod must run three database instances"
+prod_image=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.imageName' "$work/prod.yaml")
+case "$prod_image" in
+ghcr.io/cloudnative-pg/postgresql:18.*) ;;
+*) fail "deploy/prod must name its PostgreSQL 18 image, found $prod_image" ;;
+esac
 prod_resize=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.storage.resizeInUseVolumes' "$work/prod.yaml")
 [ "$prod_resize" != false ] || fail "deploy/prod must let CloudNativePG resize its database claims"
