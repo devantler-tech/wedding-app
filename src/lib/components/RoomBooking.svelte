@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { faBed } from '@fortawesome/free-solid-svg-icons';
 	import GuestFormSubmit from './GuestFormSubmit.svelte';
 	import Icon from './Icon.svelte';
+	import { earlyEntries, earlyText } from '#lib/early-entries.js';
 	import { createGuestForm } from '#lib/guest-form.svelte.js';
 
 	interface Booking {
@@ -15,6 +17,12 @@
 	let requestedLocal = $state<boolean | undefined>(undefined);
 	let isRequested = $derived(requestedLocal ?? requested);
 	const form = createGuestForm('/api/booking', 'Din booking er gemt');
+	const early = earlyEntries('booking-form');
+
+	// Not earlier: the notes below may only appear once Svelte has taken over the page.
+	onMount(() => {
+		if (early) requestedLocal = early.has('requested');
+	});
 </script>
 
 <section id="booking" class="py-20 px-6 bg-cream">
@@ -73,6 +81,7 @@
 		</div>
 
 		<form
+			id="booking-form"
 			method="POST"
 			action={form.action}
 			onsubmit={form.submit}
@@ -99,7 +108,7 @@
 							id="notes"
 							name="notes"
 							rows="2"
-							value={booking?.notes ?? ''}
+							value={earlyText(early, 'notes', booking?.notes ?? '')}
 							placeholder="Fx værelsestype, hvem I gerne vil bo i nærheden af, eller særlige behov..."
 							class="w-full px-4 py-2 border border-sand/50 rounded-lg bg-warm-white text-dark-brown placeholder-sand/70 focus:outline-none focus:ring-2 focus:ring-soft-gold text-sm resize-none"
 						></textarea>

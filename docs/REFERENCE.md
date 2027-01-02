@@ -6,7 +6,7 @@ the template locally.
 
 ## What the scaffold changes
 
-`scripts/scaffold.sh <go|dotnet|svelte|none|manifests> [--tenancy] [name]` runs once in a repository created from
+`scripts/scaffold.sh <go|go-job|dotnet|svelte|svelte-entries|svelte-site|none|manifests> [--tenancy] [name]` runs once in a repository created from
 this template. `name` defaults to the checkout's directory name and must be a DNS-1123 label equal
 to the repository name.
 
@@ -20,6 +20,8 @@ to the repository name.
   Dockerfile, for a stack you bring yourself; without `--tenancy` you add your own build files.
   Every stack except Go keeps the `lint` job, which calls the shared MegaLinter workflow; a Go
   application drops it because the shared Go validator already runs MegaLinter.
+- **Website.** `svelte-site` starts from the `svelte` stack without its server. With `--tenancy` it leaves
+  the database, the secrets and their network rules out of `deploy/`, because finished files need none.
 - **Tenancy.** With `--tenancy` the application stays a platform tenant: `deploy/`, `cd.yaml`,
   the image's Dependabot entry, `renovate.json` and the CI jobs that guard the image and manifests
   stay, and
@@ -196,7 +198,8 @@ the `ci` prefix itself.
 Each tag triggers `cd.yaml`, which runs the
 [`actions/publish-app`](https://github.com/devantler-tech/.github/tree/main/actions/publish-app)
 action to build the image, **pin its digest into the app manifest**
-(`deploy/base/deployment.yaml` when it exists, else `deploy/deployment.yaml`),
+(`deploy/base/deployment.yaml` or `deploy/deployment.yaml` for a web starter,
+`deploy/cronjob.yaml` for a scheduled Go job),
 push the manifests as an OCI artifact, and **cosign-sign** both. The signature
 names this repository's own `cd.yaml` on the release tag, and the platform's
 `OCIRepository` trusts each registered tenant's own repository on release tags
@@ -215,7 +218,7 @@ override and branch publication are all refused, and the source must follow
 stable releases without a digest or floating tag. This offline check does not
 prove that a real release was signed, admitted or reconciled.
 
-> **Convention:** the Deployment's container `name` MUST equal the repository
+> **Convention:** the workload's container `name` MUST equal the repository
 > name — `publish-app` pins the built image digest into the container with that
 > name (`app-name: ${{ github.event.repository.name }}` in `cd.yaml`).
 

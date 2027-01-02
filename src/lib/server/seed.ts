@@ -1,22 +1,23 @@
 import { randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { db } from './db.js';
+import { inTransaction } from './db.js';
 import { guestPairs, guests } from './schema.js';
 
+// Made up, for development and tests.
 export const GUEST_PAIRS = [
-	'Charlotte og Orla',
-	'Alette og Sunny',
-	'Mathias og Ane Kirstine',
-	'Kurt og Trine',
-	'Karen Lise',
-	'Birgit og Tage',
-	'Gerda',
-	'Monica og Lasse',
-	'Louise og Matias',
-	'Clara og Frederik',
-	'Monica og Philip',
-	'Linnea og Malthe',
-	'Louise og Maja'
+	'Anker og Bodil',
+	'Dagny og Ejnar',
+	'Folmer og Grethe Marie',
+	'Hjalmar og Ingeborg',
+	'Jytte Sofie',
+	'Kaj og Lilly',
+	'Magda',
+	'Norma og Oluf',
+	'Petra og Rigmor',
+	'Svend og Thyra',
+	'Norma og Uffe',
+	'Valborg og Werner',
+	'Petra og Yrsa'
 ];
 
 function generateCode(): string {
@@ -46,7 +47,7 @@ export function parseGuestNames(pairName: string): string[] {
 const SEED_LOCK_ID = 73917;
 
 export async function runSeed(): Promise<void> {
-	await db.transaction(async (tx) => {
+	await inTransaction(async (tx) => {
 		// Advisory lock serializes seeding across concurrent replicas
 		await tx.execute(sql`SELECT pg_advisory_xact_lock(${SEED_LOCK_ID})`);
 
@@ -54,6 +55,11 @@ export async function runSeed(): Promise<void> {
 		if (existing.length > 0) {
 			console.log('🌱 Seed data already exists, skipping.');
 			return;
+		}
+
+		// Made-up guests must never appear on the real site.
+		if (process.env.NODE_ENV === 'production') {
+			throw new Error('The database has no guests. Restore them from the backup.');
 		}
 
 		console.log('🌱 Seeding database...');

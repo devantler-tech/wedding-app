@@ -3,9 +3,11 @@
 	import { enhance } from '$app/forms';
 	import CriticalFontPreload from '#lib/components/CriticalFontPreload.svelte';
 	import LoginBackdrop from '#lib/components/LoginBackdrop.svelte';
+	import { earlyEntries, earlyText } from '#lib/early-entries.js';
 	import type { ActionData } from './$types.js';
 
 	let { form }: { form: ActionData } = $props();
+	const early = earlyEntries('login-form');
 </script>
 
 <CriticalFontPreload href={pinyonScriptLatin400} />
@@ -25,7 +27,7 @@
 			<div class="w-16 h-px bg-soft-gold mx-auto mt-6"></div>
 		</div>
 
-		<form method="POST" use:enhance class="space-y-6">
+		<form id="login-form" method="POST" use:enhance class="space-y-6">
 			<div>
 				<label for="code" class="block text-sm font-medium text-warm-brown mb-2">
 					Indtast jeres invitationskode
@@ -39,7 +41,7 @@
 					autocapitalize="characters"
 					spellcheck="false"
 					autocorrect="off"
-					value={form?.code ?? ''}
+					value={form?.code ?? earlyText(early, 'code', '')}
 					placeholder="Kode"
 					class="w-full px-4 py-3 border border-sand rounded-lg bg-warm-white text-dark-brown placeholder-sand focus:outline-none focus:ring-2 focus:ring-soft-gold focus:border-soft-gold text-center text-lg tracking-widest uppercase"
 				/>

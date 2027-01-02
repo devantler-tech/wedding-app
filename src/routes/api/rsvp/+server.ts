@@ -1,16 +1,16 @@
 import { json } from '@sveltejs/kit';
 import { env } from '#lib/server/env.js';
-import { db } from '#lib/server/db.js';
+import { inTransaction } from '#lib/server/db.js';
 import { guests } from '#lib/server/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { validateApiSession } from '#lib/server/validate-session.js';
 import { isRsvpClosed } from '#lib/server/rsvp-deadline.js';
-import type { RequestHandler } from './$types.js';
+import { guestFormAnswer } from '#lib/server/guest-form-answer.js';
 
 const MAX_GUEST_COUNT = 10;
 const MAX_DIETARY_LENGTH = 500;
 
-export const POST: RequestHandler = async ({ request, cookies }) => {
+export const POST = guestFormAnswer('rsvp', async ({ request, cookies }) => {
 	const { session, earlyResponse } = await validateApiSession(cookies);
 	if (earlyResponse) return earlyResponse;
 
@@ -25,7 +25,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		return json({ error: 'Invalid guest count' }, { status: 400 });
 	}
 
-	await db.transaction(async (tx) => {
+	await inTransaction(async (tx) => {
 		for (let i = 0; i < guestCount; i++) {
 			const guestId = parseInt(formData.get(`guestId_${i}`)?.toString() ?? '0');
 			const attendingStr = formData.get(`attending_${i}`)?.toString();
@@ -47,4 +47,4 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	});
 
 	return json({ success: true });
-};
+});

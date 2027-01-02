@@ -1,6 +1,10 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import LoginBackdrop from '#lib/components/LoginBackdrop.svelte';
+
+	const buttonClass =
+		'inline-block py-3 px-8 bg-soft-gold text-dark-brown rounded-lg font-medium hover:bg-warm-brown hover:text-warm-white transition-colors duration-200 cursor-pointer';
 </script>
 
 <LoginBackdrop>
@@ -32,13 +36,16 @@
 				Der opstod en uventet fejl. Prøv igen senere.
 			{/if}
 		</p>
-		<form method="POST" action="/logout">
-			<button
-				type="submit"
-				class="inline-block py-3 px-8 bg-soft-gold text-dark-brown rounded-lg font-medium hover:bg-warm-brown hover:text-warm-white transition-colors duration-200 cursor-pointer"
-			>
-				Gå til login
-			</button>
-		</form>
+		{#if page.status === 500}
+			<!-- The guest's own page may be what fails, so only this error signs out. -->
+			<form method="POST" action="/logout">
+				<button type="submit" class={buttonClass}>Gå til login</button>
+			</form>
+		{:else if page.status === 503}
+			<!-- The login page also opens while the database is down. -->
+			<a href={resolve('/login')} class={buttonClass} data-sveltekit-reload>Gå til login</a>
+		{:else}
+			<a href={resolve('/(app)')} class={buttonClass} data-sveltekit-reload>Gå til forsiden</a>
+		{/if}
 	</div>
 </LoginBackdrop>

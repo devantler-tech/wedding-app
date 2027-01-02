@@ -101,8 +101,75 @@ test.describe('Error page', () => {
 		await expect(page.getByText('404')).toBeVisible();
 		await expect(page.getByText(/Siden blev ikke fundet/)).toBeVisible();
 		await expect(page.getByText(/Den side, du leder efter, findes ikke/)).toBeVisible();
-		await expect(page.getByRole('button', { name: /Gå til login/i })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Gå til forsiden' })).toBeVisible();
 		await expectOptimizedHeroBackground(page, '.login-bg', false);
+	});
+});
+
+test('a wrong address does not sign the guest out', async ({ page }) => {
+	await submitInvitationCode(page, 'MOCK1', '**/');
+	await page.goto('/this-page-does-not-exist');
+	await page.getByRole('link', { name: 'Gå til forsiden' }).click();
+	await expect(page.locator('#rsvp').getByRole('heading', { name: 'RSVP' })).toBeVisible();
+});
+
+test.describe('Before the scripts have loaded', () => {
+	test('a saved reply leads back to a readable page', async ({ browser, baseURL }) => {
+		const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto('/login');
+		await page.getByLabel('Indtast jeres invitationskode').fill('MOCK1');
+		await page.getByRole('button', { name: 'Se invitation' }).click();
+
+		for (const yes of await page.getByRole('radio', { name: 'Ja, jeg deltager' }).all()) {
+			await yes.check();
+		}
+		await page.getByRole('button', { name: 'Gem svar' }).click();
+		await expect(page.locator('#rsvp').getByText('Dit svar er gemt')).toBeVisible();
+		await expect(page.getByText('Din booking er gemt')).toHaveCount(0);
+
+		await page.getByRole('button', { name: 'Gem booking' }).click();
+		await expect(page.locator('#booking').getByText('Din booking er gemt')).toBeVisible();
+		await context.close();
+	});
+
+	test('what is entered stays when they arrive', async ({ page }) => {
+		let release = () => {};
+		const held = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/*.js', async (route) => {
+			await held;
+			await route.continue();
+		});
+
+		await page.goto('/login', { waitUntil: 'commit' });
+		const code = page.getByLabel('Indtast jeres invitationskode');
+		await code.fill('MOCK1');
+		release();
+		await page.waitForLoadState('networkidle');
+		await expect(code).toHaveValue('MOCK1');
+		await page.getByRole('button', { name: 'Se invitation' }).click();
+		await expect(page.locator('#rsvp').getByRole('heading', { name: 'RSVP' })).toBeVisible();
+
+		const again = new Promise<void>((resolve) => (release = resolve));
+		await page.unroute('**/*.js');
+		await page.route('**/*.js', async (route) => {
+			await again;
+			await route.continue();
+		});
+		await page.goto('/', { waitUntil: 'commit' });
+		const yes = page.getByRole('radio', { name: 'Ja, jeg deltager' }).first();
+		const allergies = page.getByLabel('Allergier eller kostbehov').first();
+		const room = page.getByRole('checkbox', { name: 'Vi ønsker at booke et værelse' });
+		await yes.check();
+		await allergies.fill('Nødder');
+		await room.check();
+		release();
+		await page.waitForLoadState('networkidle');
+		// The notes only appear once the scripts run.
+		await expect(page.getByLabel('Ønsker og bemærkninger')).toBeVisible();
+		await expect(yes).toBeChecked();
+		await expect(allergies).toHaveValue('Nødder');
+		await expect(room).toBeChecked();
 	});
 });
 
@@ -111,8 +178,8 @@ test.describe('Admin view (dev mode)', () => {
 		await submitInvitationCode(page, 'ADMIN', '**/admin');
 
 		await expect(page.getByRole('heading', { name: /Oversigt over gæster/i })).toBeVisible();
-		await expect(page.getByRole('heading', { name: 'Charlotte og Orla' })).toBeVisible();
-		await expect(page.getByText('Charlotte og Orla')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Anker og Bodil' })).toBeVisible();
+		await expect(page.getByText('Anker og Bodil')).toBeVisible();
 		await expect(page.getByText(/MOCK13/)).toBeVisible();
 	});
 
@@ -252,7 +319,7 @@ test.describe('Main page (dev mode)', () => {
 	test('shows RSVP section with guest names', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('heading', { name: 'RSVP' })).toBeVisible();
-		await expect(page.getByText('Charlotte og Orla')).toBeVisible();
+		await expect(page.getByText('Anker og Bodil')).toBeVisible();
 		await expect(page.getByText('Ja, jeg deltager').first()).toBeVisible();
 	});
 

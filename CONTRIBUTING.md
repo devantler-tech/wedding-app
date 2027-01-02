@@ -40,7 +40,7 @@ in mock mode; do not let a shell's inherited connection select a real database.
 
 Correct wording or an accessible label in an existing component under `src/lib/components/`,
 or improve a unit/browser assertion under `tests/`. Keep the app's Danish wording and design
-consistent. Do not change the real event roster, photographs or invitation data just to create
+consistent. Do not change photographs or invitation data just to create
 a test. Never put a private example into a screenshot or public review record.
 
 Use the [README's local mock preview](README.md#run-a-local-mock-preview) to check your change.
@@ -51,7 +51,7 @@ The authentication bypass belongs only in local tests and development, never pro
 Do not hand-edit `build/`, `.svelte-kit/`, generated migration metadata or dependency lockfiles.
 Use the corresponding generator/package manager for intentional changes. Database/authentication
 work has additional constraints in [AGENTS.md](AGENTS.md); never substitute a production database
-for a local fixture or blindly run the roster seed.
+for a local fixture or run the seed against it.
 
 ## Validate from the repository root
 

@@ -41,11 +41,14 @@ async function hasValidGuestSession(sessionId: string): Promise<boolean> {
 	}
 }
 
-export const load: PageServerLoad = async ({ cookies }) => {
+export const load: PageServerLoad = async ({ cookies, url }) => {
 	const adminSessionId = cookies.get('admin_session');
 	if (adminSessionId && (await hasValidAdminSession(adminSessionId))) {
 		throw redirect(302, '/admin');
 	}
+
+	// Someone whose admin session ended wants to sign in again, not to be a guest.
+	if (url.searchParams.has('admin')) return;
 
 	const sessionId = cookies.get('session');
 	if (sessionId && (await hasValidGuestSession(sessionId))) {

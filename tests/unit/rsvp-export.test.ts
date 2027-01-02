@@ -125,9 +125,9 @@ describe('buildRsvpCsv', () => {
 		for (const line of lines.slice(1)) {
 			expect(line.endsWith('no_response,,no,')).toBe(true);
 		}
-		// First seeded pair "Charlotte og Orla" contributes both names.
-		expect(csv).toContain('Charlotte,no_response,,no,');
-		expect(csv).toContain('Orla,no_response,,no,');
+		// First seeded pair "Anker og Bodil" contributes both names.
+		expect(csv).toContain('Anker,no_response,,no,');
+		expect(csv).toContain('Bodil,no_response,,no,');
 	});
 });
 

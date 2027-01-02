@@ -4,7 +4,7 @@ import { POST } from '../../src/routes/api/rsvp/+server.js';
 
 const { transaction } = vi.hoisted(() => ({ transaction: vi.fn() }));
 
-vi.mock('#lib/server/db.js', () => ({ db: { transaction } }));
+vi.mock('#lib/server/db.js', () => ({ inTransaction: transaction }));
 vi.mock('#lib/server/env.js', () => ({ env: {} }));
 vi.mock('#lib/server/validate-session.js', () => ({
 	validateApiSession: async () => ({ session: { guestPairId: 7 } })

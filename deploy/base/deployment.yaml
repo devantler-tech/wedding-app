@@ -43,14 +43,6 @@ spec:
           labelSelector:
             matchLabels:
               app.kubernetes.io/name: wedding-app
-      # Temporary, see devantler-tech/platform#8632.
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: ksail.io/autoscaled
-                    operator: Exists
       containers:
         - name: wedding-app
           image: ghcr.io/devantler-tech/wedding-app:latest
@@ -130,6 +122,12 @@ spec:
               port: 3000
             initialDelaySeconds: 3
             periodSeconds: 5
+          # Visits can still reach a replaced pod for a few seconds. Keep it
+          # answering until the gateway has dropped it.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
       volumes:
         - name: tmp
           emptyDir:
