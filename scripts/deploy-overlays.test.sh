@@ -27,6 +27,10 @@ case "$prod_image" in
 ghcr.io/cloudnative-pg/postgresql:18.*) ;;
 *) fail "deploy/prod must name its PostgreSQL 18 image, found $prod_image" ;;
 esac
+# A new database accepts only its owner. Coroot logs in as the app's login and starts at `postgres`.
+yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.bootstrap.initdb.postInitSQL[]' "$work/prod.yaml" |
+	grep -qx 'GRANT CONNECT ON DATABASE postgres TO pg_monitor' ||
+	fail "deploy/prod must let monitoring connect to a new wedding database"
 prod_resize=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.storage.resizeInUseVolumes' "$work/prod.yaml")
 [ "$prod_resize" != false ] || fail "deploy/prod must let CloudNativePG resize its database claims"
 
