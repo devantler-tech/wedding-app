@@ -35,6 +35,10 @@ spec:
     initdb:
       database: wedding
       owner: wedding
+      # A new database accepts only its owner and roles that are allowed here. Coroot
+      # logs in as `wedding` too and starts at `postgres`, through pg_monitor.
+      postInitSQL:
+        - GRANT CONNECT ON DATABASE postgres TO pg_monitor
   # Grant the `wedding` role membership in pg_monitor so the Coroot cluster-agent
   # (which logs in AS that role via wedding-db-app) can read the full pg_stat_*
   # surface, not just its own sessions. passwordSecret pins the role to the
