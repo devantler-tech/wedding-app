@@ -33,3 +33,6 @@ yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .sp
 	fail "deploy/prod must let monitoring connect to a new wedding database"
 prod_resize=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.storage.resizeInUseVolumes' "$work/prod.yaml")
 [ "$prod_resize" != false ] || fail "deploy/prod must let CloudNativePG resize its database claims"
+
+prod_memory=$(yq eval-all 'select(.kind == "Cluster" and .metadata.name == "wedding-db") | .spec.resources.requests.memory + "/" + .spec.resources.limits.memory' "$work/prod.yaml")
+[ "$prod_memory" = 256Mi/512Mi ] || fail "deploy/prod must give each database instance a 256Mi memory request and a 512Mi limit"
